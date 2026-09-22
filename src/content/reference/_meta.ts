@@ -10,6 +10,7 @@ const meta: MetaRecord = {
   'http-api': 'HTTP API',
   'cdp-lp-domain': 'CDP LP domain',
   'browser-tools': 'Browser tools',
+  javascript: 'JavaScript SDK',
   'mcp-tools': 'MCP tools',
   pandascript: 'PandaScript',
   python: 'Python SDK',
