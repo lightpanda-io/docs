@@ -2,6 +2,7 @@ import { siteDetails } from '@lightpanda/common/data/siteDetails'
 import type { Metadata } from 'next'
 import { generateStaticParamsFor, importPage } from 'nextra/pages'
 import { DocsAutoJsonLd } from '@/components/lightpanda/DocsAutoJsonLd'
+import { inlineGenerated } from '../../../inline-generated.mjs'
 import { useMDXComponents as getMDXComponents } from '../../mdx-components'
 
 type PageProps = {
@@ -19,6 +20,12 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const title = `${metadata.title} - Documentation | ${siteDetails.siteName}`
   const description = metadata.description ?? siteDetails.metadata.description
   const url = `${siteDetails.siteUrl}/docs/${(metadata.filePath as string).replace('.mdx', '').replace('src/content/', '')}`
+  // MDX source copied by scripts/copy-markdown.mjs.
+  const route = (metadata.filePath as string)
+    .replace('src/content/', '')
+    .replace(/\.mdx$/, '')
+    .replace(/(^|\/)index$/, '')
+  const markdownUrl = `${siteDetails.siteUrl}/docs/${route || 'index'}.md`
 
   return {
     ...metadata,
@@ -34,6 +41,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     },
     twitter: { ...siteDetails.metadata.twitter, title, description },
     robots: siteDetails.metadata.robots,
+    alternates: { types: { 'text/markdown': markdownUrl } },
   }
 }
 
@@ -44,6 +52,7 @@ export default async function Page(props: PageProps) {
   const result = await importPage(params.mdxPath)
   const { default: MDXContent, toc, metadata } = result
   const filePath = (metadata.filePath as string) ?? ''
+  const sourceCode = await inlineGenerated(result.sourceCode, filePath)
   return (
     <>
       {filePath && (
@@ -53,7 +62,7 @@ export default async function Page(props: PageProps) {
           filePath={filePath}
         />
       )}
-      <Wrapper toc={toc} metadata={metadata}>
+      <Wrapper toc={toc} metadata={metadata} sourceCode={sourceCode}>
         <MDXContent {...props} params={params} />
       </Wrapper>
     </>
