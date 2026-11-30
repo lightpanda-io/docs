@@ -9,9 +9,9 @@ import { Callout } from 'nextra/components'
 
 Lightpanda publishes three benchmarks against headless Chrome:
 
-- **[Crawling at scale](#crawling-at-scale)**: following every link on a 933-page demo site.
-- **[Single-page automation](#single-page-automation)**: repeated load-and-extract cycles over CDP.
-- **[AI agent task completion](#ai-agent-task-completion)**: task accuracy on AssistantBench and GAIA.
+- **[Crawling at scale](#crawling-at-scale)**: following every link on a 933-page demo site. At 25 parallel tasks, Lightpanda is about 9x faster than headless Chrome and uses 16x less memory.
+- **[Single-page automation](#single-page-automation)**: repeated load-and-extract cycles over CDP. Each run takes 16ms on Lightpanda against 185ms on headless Chrome, with 19x less memory.
+- **[AI agent task completion](#ai-agent-task-completion)**: task accuracy on AssistantBench and GAIA. Lightpanda's MCP tools score 66.7% on AssistantBench, against 57.6% for agent-browser, a Chromium-based agent tool.
 
 Across all three, Lightpanda outperforms Chrome. Each section below states the source of its numbers. For exact commands and raw output, see [Reproduce these results](#reproduce-these-results).
 
