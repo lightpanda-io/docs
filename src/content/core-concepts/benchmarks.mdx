@@ -77,6 +77,21 @@ To isolate whether that result comes from the engine or the tool surface, Lightp
 
 AssistantBench accuracy is identical whether agent-browser drives Chrome or Lightpanda (57.6% either way), so the gap to Lightpanda's own MCP tool surface (66.7%) comes from the tools, not the engine underneath them. On GAIA, swapping Lightpanda in under agent-browser costs a few points of accuracy (81.1% vs 84.9%), on pages where Lightpanda's text-only output misses content a rendered page would show.
 
+### Decision models
+
+Source: [jev-login](https://github.com/lightpanda-io/agent-benchmarks/tree/main/jev-login) in the agent-benchmarks repository.
+
+Some agent steps are quick choices, such as which field takes the username and which button submits the form. Lightpanda can hand those to a decision model instead of the chat model running the session. This benchmark times the agent's `/login` command on a local login page shaped like Hacker News's, decided by the same binary in each setup. Each setup ran five times on one laptop, with a release build.
+
+| Setup | Signed in | Median | Model calls |
+| --- | --- | --- | --- |
+| Decision model: TypeSafe Jev | 5/5 | 0.36s | 2 |
+| Decision model: Gemini (`gemini-decision-1`) | 5/5 | 0.74s | 2 |
+| Chat model: Claude Haiku 5.5 | 5/5 | 4.57s | 4 to 5 |
+| PandaScript replay | 5/5 | under 0.01s | none |
+
+Jev signs in about 13x faster than Claude Haiku 5.5. Once the login is saved as a PandaScript script, the replay needs no model at all.
+
 ## Reproduce these results
 
 The crawler and CDP benchmark scripts, exact commands, and raw `/usr/bin/time` output live in [BENCHMARKS.md in the demo repository](https://github.com/lightpanda-io/demo/blob/main/BENCHMARKS.md), alongside the [chromedp crawler](https://github.com/lightpanda-io/demo/tree/main/chromedp/crawler) source. The AI agent benchmark's suites, runners, and raw results live in the [agent-benchmarks repository](https://github.com/lightpanda-io/agent-benchmarks).
