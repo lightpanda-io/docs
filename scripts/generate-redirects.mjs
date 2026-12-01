@@ -20,9 +20,8 @@ const stub = href => `<!doctype html>
   <head>
     <meta charset="utf-8" />
     <title>Redirecting…</title>
-    <meta name="robots" content="noindex" />
     <meta http-equiv="refresh" content="0; url=${href}" />
-    <link rel="canonical" href="${href}" />
+    <link rel="canonical" href="https://lightpanda.io${href.split('#')[0]}" />
     <script>location.replace(${JSON.stringify(href)}${href.includes('#') ? '' : ' + location.hash'})</script>
   </head>
   <body>
