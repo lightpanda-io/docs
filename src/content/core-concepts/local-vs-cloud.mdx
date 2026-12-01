@@ -1,6 +1,6 @@
 ---
 title: When to Use Local vs Cloud
-description: Decide when to run Lightpanda locally or on Lightpanda Cloud, and compare CDP, MCP, agent, HTTP API, proxy, and telemetry coverage across both.
+description: Decide when to run Lightpanda locally or on Lightpanda Cloud, and compare CDP, WebDriver, MCP, agent, HTTP API, proxy, confidentiality, and telemetry.
 ---
 
 # When to use local vs cloud
@@ -11,9 +11,9 @@ Lightpanda runs the same engine two ways. You can run the binary yourself, on yo
 
 **Run local when** you want full control and want nothing to leave your machine. The binary runs on your hardware, so pages you visit and data you extract stay in your infrastructure. Local gives you every interface:
 
-- The [CDP](/run-locally/commands#serve) or the [WebDriver BiDi](/usage/bidi/selenium) server
+- The [CDP](/run-locally/commands#serve) or the [WebDriver](/usage/bidi/selenium) server, classic and BiDi
 - The [MCP server](/usage/mcp), with all tools
-- The built-in [AI agent](/usage/agent)
+- [Agent mode](/usage/agent), the built-in AI agent
 
 You manage the process, the scaling, and the network egress yourself.
 
@@ -34,8 +34,9 @@ This table shows which interfaces and features you can reach in each mode. Cover
 | Interface / feature | Local | Cloud |
 | --- | --- | --- |
 | [CDP server](/run-locally/commands#serve) (`serve`) | Yes | Yes |
+| [WebDriver server](/usage/bidi/selenium) | Yes | No |
 | [MCP server](/usage/mcp) | Yes | Yes |
-| [AI agent](/usage/agent) | Yes | No |
+| [Agent mode](/usage/agent) | Yes | No |
 | [`fetch` command](/run-locally/commands#fetch) | Yes | No |
 | [HTTP API](/usage/api) | No | Yes |
 | [Proxies](/guides/configure-a-proxy) | Yes, your own proxy | Yes, shared pool with country selection, or your own |

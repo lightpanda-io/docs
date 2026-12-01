@@ -1,6 +1,6 @@
 ---
 title: What Is Lightpanda?
-description: Learn what Lightpanda is, why it's built from scratch instead of forking Chrome, and how it fits into your browser automation stack.
+description: What Lightpanda is, a headless browser written in Zig instead of a Chrome fork, its CDP, WebDriver, MCP, HTTP API and agent interfaces, and when to use it.
 ---
 
 # What is Lightpanda?
@@ -19,14 +19,22 @@ Lightpanda skips painting pages to a screen and builds everything else around au
 
 Lightpanda meets you at the interface you already use:
 
-- **CDP or WebDriver BiDi**: [Puppeteer](https://pptr.dev/), [Playwright](https://playwright.dev/), and [Chromedp](https://github.com/chromedp/chromedp) connect over CDP the same way they connect to Chrome. [Selenium](/usage/bidi/selenium) drives it over the W3C WebDriver BiDi standard instead, and so does [Puppeteer](/usage/bidi/puppeteer). Point the client at Lightpanda's endpoint and keep your existing scripts.
+- **CDP or WebDriver**: [Puppeteer](https://pptr.dev/), [Playwright](https://playwright.dev/), and [Chromedp](https://github.com/chromedp/chromedp) connect over CDP the same way they connect to Chrome. [Selenium](/usage/bidi/selenium) drives it over the W3C WebDriver standard instead, classic or BiDi, and [Puppeteer](/usage/bidi/puppeteer) can use WebDriver BiDi too. Point the client at Lightpanda's endpoint and keep your existing scripts.
 - **MCP**: control the browser from AI applications over the [Model Context Protocol](https://modelcontextprotocol.io).
 - **HTTP API**: retrieve results directly over HTTP, without writing or running a CDP script.
 
 Beyond these, Lightpanda ships `lightpanda agent`, which runs in the same process as the browser instead of talking to it over CDP. Describe a task in plain English or with slash commands, and it drives the browser directly. You can export the result as PandaScript, a plain JavaScript replay that runs with no LLM and no API key at runtime.
 
-See [Architecture overview](/core-concepts/architecture-overview) for how it's put together.
-
-## Local or cloud
+The agent works with the model of your choice, hosted or local. Agent mode and the MCP server can also hand quick choices, such as dismissing a cookie banner or signing in, to an optional decision model instead of the main one.
 
 You can run Lightpanda yourself or connect to Lightpanda Cloud and skip managing the browser process. See [When to use local vs cloud](/core-concepts/local-vs-cloud) to pick.
+
+See [Architecture overview](/core-concepts/architecture-overview) for how it's put together.
+
+## When to use Lightpanda
+
+Use Lightpanda whenever an agent or a script needs to read or act on a web page. Compared with a plain HTTP fetch, it runs the page's JavaScript, so it sees content that only appears once scripts run, and it can click, fill forms, and extract data. Compared with the Chrome-based browsers agents often use by default, it starts instantly and uses far less memory, even for a single task. It also hands agents pages in formats that take far fewer tokens than raw HTML, such as markdown or a semantic tree.
+
+Lightpanda doesn't paint pages, so its screenshots are simplified images. For a pixel-accurate render or a visual check, use Chrome. Its Web API coverage grows with each release: the [web-platform-tests dashboard](https://perf.lightpanda.io/wpt) shows current pass rates.
+
+Claude Code, Codex, Cursor, and other coding agents learn all of this from the [Lightpanda skill](/quickstarts/skill), which tells them when to use Lightpanda and which interface fits each task.

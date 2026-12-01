@@ -1,6 +1,6 @@
 ---
 title: Benchmarks
-description: Benchmark results comparing Lightpanda to headless Chrome for crawling, page automation, and AI agent workloads, with full methodology.
+description: Benchmarks comparing Lightpanda to headless Chrome and Chromium-based agent tools for crawling, page automation, AI agents, and decision models.
 ---
 
 import { Callout } from 'nextra/components'
@@ -9,9 +9,9 @@ import { Callout } from 'nextra/components'
 
 Lightpanda publishes three benchmarks against headless Chrome:
 
-- **[Crawling at scale](#crawling-at-scale)**: following every link on a 933-page demo site.
-- **[Single-page automation](#single-page-automation)**: repeated load-and-extract cycles over CDP.
-- **[AI agent task completion](#ai-agent-task-completion)**: task accuracy on AssistantBench and GAIA.
+- **[Crawling at scale](#crawling-at-scale)**: following every link on a 933-page demo site. At 25 parallel tasks, Lightpanda is about 9x faster than headless Chrome and uses 16x less memory.
+- **[Single-page automation](#single-page-automation)**: repeated load-and-extract cycles over CDP. Each run takes 16ms on Lightpanda against 185ms on headless Chrome, with 19x less memory.
+- **[AI agent task completion](#ai-agent-task-completion)**: task accuracy on AssistantBench and GAIA. Lightpanda's MCP tools score 66.7% on AssistantBench, against 57.6% for agent-browser, a Chromium-based agent tool.
 
 Across all three, Lightpanda outperforms Chrome. Each section below states the source of its numbers. For exact commands and raw output, see [Reproduce these results](#reproduce-these-results).
 
@@ -76,6 +76,21 @@ To isolate whether that result comes from the engine or the tool surface, Lightp
 | GAIA Level 1, strict | 86.8% | 84.9% | 81.1% | 47.2% |
 
 AssistantBench accuracy is identical whether agent-browser drives Chrome or Lightpanda (57.6% either way), so the gap to Lightpanda's own MCP tool surface (66.7%) comes from the tools, not the engine underneath them. On GAIA, swapping Lightpanda in under agent-browser costs a few points of accuracy (81.1% vs 84.9%), on pages where Lightpanda's text-only output misses content a rendered page would show.
+
+### Decision models
+
+Source: [jev-login](https://github.com/lightpanda-io/agent-benchmarks/tree/main/jev-login) in the agent-benchmarks repository.
+
+Some agent steps are quick choices, such as which field takes the username and which button submits the form. Lightpanda can hand those to a decision model instead of the chat model running the session. This benchmark times the agent's `/login` command on a local login page shaped like Hacker News's, decided by the same binary in each setup. Each setup ran five times on one laptop, with a release build.
+
+| Setup | Signed in | Median | Model calls |
+| --- | --- | --- | --- |
+| Decision model: TypeSafe System One | 5/5 | 0.36s | 2 |
+| Decision model: Gemini (`gemini-decision-1`) | 5/5 | 0.74s | 2 |
+| Chat model: Claude Haiku 5.5 | 5/5 | 4.57s | 4 to 5 |
+| PandaScript replay | 5/5 | under 0.01s | none |
+
+System One signs in about 13x faster than Claude Haiku 5.5. Once the login is saved as a PandaScript script, the replay needs no model at all.
 
 ## Reproduce these results
 
