@@ -35,6 +35,6 @@ See [Architecture overview](/core-concepts/architecture-overview) for how it's p
 
 Use Lightpanda whenever an agent or a script needs to read or act on a web page. Compared with a plain HTTP fetch, it runs the page's JavaScript, so it sees content that only appears once scripts run, and it can click, fill forms, and extract data. Compared with the Chrome-based browsers agents often use by default, it starts instantly and uses far less memory, even for a single task. It also hands agents pages in formats that take far fewer tokens than raw HTML, such as markdown or a semantic tree.
 
-Lightpanda doesn't paint pages, so its screenshots are simplified images. For a pixel-accurate render or a visual check, use Chrome. Its Web API coverage grows with each release: the [web-platform-tests dashboard](https://perf.lightpanda.io/wpt) shows current pass rates.
+Lightpanda's layout is built for agents, not human eyes, and its screenshots are drawn from it. For a pixel-accurate render or a visual check, use Chrome. Its Web API coverage grows with each release: the [web-platform-tests dashboard](https://perf.lightpanda.io/wpt) shows current pass rates.
 
 Claude Code, Codex, Cursor, and other coding agents learn all of this from the [Lightpanda skill](/quickstarts/skill), which tells them when to use Lightpanda and which interface fits each task.
