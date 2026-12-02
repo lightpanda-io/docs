@@ -1,6 +1,6 @@
 import { DNSPrefetch } from '@lightpanda/common/components/DNSPrefetch'
 import { Favicon } from '@lightpanda/common/components/Favicon'
-import { Fira_Code, Fira_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 import { Head as NextraHead } from 'nextra/components'
 import { getPageMap } from 'nextra/page-map'
 import { DocsClientLayout } from '@/components/lightpanda/DocsClientLayout'
@@ -9,15 +9,22 @@ import 'nextra-theme-docs/style.css'
 import '@lightpanda/common/styles/variables.css'
 import './globals.css'
 
-const firaSans = Fira_Sans({
-  subsets: ['latin'],
-  weight: ['500', '400', '300'],
-  style: ['normal', 'italic'],
+const firaSans = localFont({
+  adjustFontFallback: 'Arial',
+  src: [
+    { path: './fonts/fira-sans-300-normal.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/fira-sans-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/fira-sans-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/fira-sans-300-italic.woff2', weight: '300', style: 'italic' },
+    { path: './fonts/fira-sans-400-italic.woff2', weight: '400', style: 'italic' },
+    { path: './fonts/fira-sans-500-italic.woff2', weight: '500', style: 'italic' },
+  ],
 })
-const firaCode = Fira_Code({
-  subsets: ['latin'],
-  weight: ['500', '300'],
-  style: ['normal'],
+const firaCode = localFont({
+  src: [
+    { path: './fonts/fira-code-300-normal.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/fira-code-500-normal.woff2', weight: '500', style: 'normal' },
+  ],
 })
 
 export default async function RootLayout({
