@@ -19,7 +19,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 
   const title = `${metadata.title} - Documentation | ${siteDetails.siteName}`
   const description = metadata.description ?? siteDetails.metadata.description
-  const url = `${siteDetails.siteUrl}/docs/${(metadata.filePath as string).replace('.mdx', '').replace('src/content/', '')}`
+  const url = `${siteDetails.siteUrl}/docs/${(params.mdxPath ?? []).join('/')}`
 
   return {
     ...metadata,
@@ -27,6 +27,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     description,
     generator: siteDetails.siteGenerator,
     keywords: siteDetails.metadata.keywords,
+    alternates: { canonical: url },
     openGraph: {
       ...siteDetails.metadata.opengraph,
       title,
