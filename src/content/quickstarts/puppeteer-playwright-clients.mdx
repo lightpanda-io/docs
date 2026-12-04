@@ -382,7 +382,7 @@ You should see the first quote printed to your terminal. For more complex exampl
 
 ## Go to production
 
-Switch to [Lightpanda Cloud](/run-on-lightpanda-cloud/getting-started) by exporting your token and connecting over `wss://` instead of `ws://`:
+Switch to [Lightpanda Cloud](/run-on-lightpanda-cloud/getting-started) by exporting your token:
 
 ```sh copy
 export LPD_TOKEN="your token here"
@@ -390,6 +390,8 @@ export LPD_TOKEN="your token here"
 
 <Tabs items={['Puppeteer', 'Playwright', 'Chromedp', 'Selenium']} className="-mb-4" storageKey="quickstart-client">
   <Tabs.Tab>
+Drop `CDPServer.launch()` and `server.close()`, then connect to the Cloud:
+
 ```js copy
 const browser = await puppeteer.connect({
   browserWSEndpoint: 'wss://euwest.cloud.lightpanda.io/ws?token=' + process.env.LPD_TOKEN,
@@ -397,13 +399,36 @@ const browser = await puppeteer.connect({
 ```
   </Tabs.Tab>
   <Tabs.Tab>
+<Tabs items={['JavaScript', 'Python']} className="-mb-4" storageKey="quickstart-client-lang">
+  <Tabs.Tab id="cloud-playwright-js" className="m-0">
+Drop `CDPServer.launch()` and `server.close()`, then connect to the Cloud:
+
 ```js copy
 const browser = await chromium.connectOverCDP(
   'wss://euwest.cloud.lightpanda.io/ws?token=' + process.env.LPD_TOKEN,
 );
 ```
   </Tabs.Tab>
+  <Tabs.Tab id="cloud-playwright-py" className="m-0">
+Connect over `wss://` instead of `ws://`:
+
+```python copy
+import os
+
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    browser = p.chromium.connect_over_cdp(
+        "wss://euwest.cloud.lightpanda.io/ws?token=" + os.environ["LPD_TOKEN"]
+    )
+    # ...
+```
+  </Tabs.Tab>
+</Tabs>
+  </Tabs.Tab>
   <Tabs.Tab>
+Connect over `wss://` instead of `ws://`:
+
 ```go copy
 import (
 	"context"
