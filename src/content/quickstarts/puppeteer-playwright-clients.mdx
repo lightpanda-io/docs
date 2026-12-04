@@ -12,42 +12,35 @@ Connect Puppeteer, Playwright, Chromedp, or Selenium to Lightpanda in under 10 m
 
 <Steps>
 
-### Install Lightpanda
-
-```sh copy
-curl -fsSL https://pkg.lightpanda.io/install.sh | bash -s "1.0.6"
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Other options: [WSL2 on Windows](/run-locally/installation/one-liner#windows--wsl2), [Docker](/run-locally/installation/docker), [package managers](/run-locally/installation/package-managers).
-
-### Install your client library
+### Install Lightpanda with a client library
 
 <Tabs items={['Puppeteer', 'Playwright', 'Chromedp', 'Selenium']} className="-mb-4" storageKey="quickstart-client">
   <Tabs.Tab>
-Needs [Node.js](https://nodejs.org/en/download). In a new project directory:
+Needs [Node.js](https://nodejs.org/en/download) 22.23.4 or later. In a new project directory:
 
 ```sh copy
 npm init -y
 npm pkg set type=module
-npm install --save puppeteer-core
+npm install --save puppeteer-core @lightpanda/browser
 ```
   </Tabs.Tab>
   <Tabs.Tab>
 <Tabs items={['JavaScript', 'Python']} className="-mb-4" storageKey="quickstart-client-lang">
   <Tabs.Tab id="install-playwright-js" className="m-0">
-Needs [Node.js](https://nodejs.org/en/download). In a new project directory:
+Needs [Node.js](https://nodejs.org/en/download) 22.23.4 or later. In a new project directory:
 
 ```sh copy
 npm init -y
 npm pkg set type=module
-npm install --save playwright-core
+npm install --save playwright-core @lightpanda/browser
 ```
   </Tabs.Tab>
   <Tabs.Tab id="install-playwright-py" className="m-0">
 Needs [Python](https://www.python.org/downloads/):
 
 ```sh copy
+curl -fsSL https://pkg.lightpanda.io/install.sh | bash -s "1.0.6"
+export PATH="$HOME/.local/bin:$PATH"
 pip install playwright
 ```
   </Tabs.Tab>
@@ -57,6 +50,8 @@ pip install playwright
 Needs [Go](https://go.dev/doc/install). In a new project directory:
 
 ```sh copy
+curl -fsSL https://pkg.lightpanda.io/install.sh | bash -s "1.0.6"
+export PATH="$HOME/.local/bin:$PATH"
 go mod init quickstart
 go get github.com/chromedp/chromedp
 ```
@@ -67,18 +62,20 @@ go get github.com/chromedp/chromedp
 </Callout>
 <Tabs items={['JavaScript', 'Python']} className="-mb-4" storageKey="quickstart-client-lang">
   <Tabs.Tab id="install-selenium-js" className="m-0">
-Needs [Node.js](https://nodejs.org/en/download). In a new project directory:
+Needs [Node.js](https://nodejs.org/en/download) 22.23.4 or later. In a new project directory:
 
 ```sh copy
 npm init -y
 npm pkg set type=module
-npm install selenium-webdriver
+npm install selenium-webdriver @lightpanda/browser
 ```
   </Tabs.Tab>
   <Tabs.Tab id="install-selenium-py" className="m-0">
 Needs [Python](https://www.python.org/downloads/):
 
 ```sh copy
+curl -fsSL https://pkg.lightpanda.io/install.sh | bash -s "1.0.6"
+export PATH="$HOME/.local/bin:$PATH"
 pip install selenium
 ```
   </Tabs.Tab>
@@ -86,38 +83,7 @@ pip install selenium
   </Tabs.Tab>
 </Tabs>
 
-### Start Lightpanda
-
-<Tabs items={['Puppeteer', 'Playwright', 'Chromedp', 'Selenium']} className="-mb-4" storageKey="quickstart-client">
-  <Tabs.Tab>
-```sh copy
-lightpanda serve
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```sh copy
-lightpanda serve
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-```sh copy
-lightpanda serve
-```
-  </Tabs.Tab>
-  <Tabs.Tab>
-Selenium needs the `webdriver` protocol enabled:
-
-```sh copy
-lightpanda serve --protocol webdriver
-```
-  </Tabs.Tab>
-</Tabs>
-
-Lightpanda listens on `127.0.0.1:9222` by default, the address the script connects to. Find every `serve` flag, including host/port binding, CDP connection limits, and logging, in the [serve reference](/reference/cli/serve#options).
-
-<Callout type="info" emoji="ℹ️">
-  Respect `robots.txt` and avoid high-frequency requests against small sites. Pass `--obey-robots` to have Lightpanda follow `robots.txt` for you.
-</Callout>
+Other ways to install Lightpanda: [WSL2 on Windows](/run-locally/installation/one-liner#windows--wsl2), [Docker](/run-locally/installation/docker), [package managers](/run-locally/installation/package-managers).
 
 ### Connect and read JS-rendered content
 
@@ -130,10 +96,13 @@ Save as `index.js`:
 ```js copy
 'use strict'
 
+import { CDPServer } from '@lightpanda/browser'
 import puppeteer from 'puppeteer-core'
 
+// Start Lightpanda on a free local port
+const server = await CDPServer.launch()
 const browser = await puppeteer.connect({
-  browserWSEndpoint: 'ws://127.0.0.1:9222',
+  browserWSEndpoint: server.wsEndpoint,
 })
 
 const context = await browser.createBrowserContext()
@@ -147,6 +116,7 @@ console.log(quote)
 await page.close()
 await context.close()
 await browser.disconnect()
+await server.close()
 ```
 
 Find more [Puppeteer options](/usage/cdp/puppeteer).
@@ -157,9 +127,12 @@ Find more [Puppeteer options](/usage/cdp/puppeteer).
 Save as `index.js`:
 
 ```js copy
+import { CDPServer } from '@lightpanda/browser';
 import { chromium } from 'playwright-core';
 
-const browser = await chromium.connectOverCDP('ws://127.0.0.1:9222');
+// Start Lightpanda on a free local port
+const server = await CDPServer.launch();
+const browser = await chromium.connectOverCDP(server.wsEndpoint);
 
 const context = await browser.newContext({});
 const page = await context.newPage();
@@ -172,6 +145,7 @@ console.log(quote);
 await page.close();
 await context.close();
 await browser.close();
+await server.close();
 ```
   </Tabs.Tab>
   <Tabs.Tab id="connect-playwright-py" className="m-0">
@@ -245,16 +219,20 @@ This example drives the browser over BiDi: request a BiDi session by setting the
 ```js copy
 'use strict'
 
+import { BiDiServer } from '@lightpanda/browser'
 import { Builder, Capabilities } from 'selenium-webdriver'
 import { BrowsingContext } from 'selenium-webdriver/bidi/generated/browsing_context.js'
 import { Script } from 'selenium-webdriver/bidi/generated/script.js'
+
+// Start Lightpanda with the webdriver protocol on a free local port
+const server = await BiDiServer.launch()
 
 const caps = new Capabilities()
 caps.set('browserName', 'lightpanda')
 caps.set('webSocketUrl', true)
 
 const driver = await new Builder()
-  .usingServer('http://127.0.0.1:9222')
+  .usingServer(server.httpEndpoint)
   .withCapabilities(caps)
   .build()
 
@@ -273,6 +251,7 @@ console.log(quote.result.value)
 
 await browsingContext.close({ context })
 await driver.quit()
+await server.close()
 ```
   </Tabs.Tab>
   <Tabs.Tab id="connect-selenium-py" className="m-0">
@@ -321,6 +300,8 @@ Find more [Selenium options](/usage/bidi/selenium).
 ```sh copy
 node index.js
 ```
+
+`CDPServer.launch()` starts Lightpanda for the script. To pass [`serve` flags](/reference/cli/serve#options), list them in `args`, like `CDPServer.launch({ args: ['--obey-robots'] })`.
   </Tabs.Tab>
   <Tabs.Tab>
 <Tabs items={['JavaScript', 'Python']} className="-mb-4" storageKey="quickstart-client-lang">
@@ -328,18 +309,40 @@ node index.js
 ```sh copy
 node index.js
 ```
+
+`CDPServer.launch()` starts Lightpanda for the script. To pass [`serve` flags](/reference/cli/serve#options), list them in `args`, like `CDPServer.launch({ args: ['--obey-robots'] })`.
   </Tabs.Tab>
   <Tabs.Tab id="run-playwright-py" className="m-0">
+In one terminal, start Lightpanda:
+
+```sh copy
+lightpanda serve
+```
+
+In another terminal, from the directory where you saved `script.py`:
+
 ```sh copy
 python script.py
 ```
+
+Lightpanda listens on `127.0.0.1:9222` by default, the address the script connects to. Find every `serve` flag, including host/port binding, CDP connection limits, and logging, in the [serve reference](/reference/cli/serve#options).
   </Tabs.Tab>
 </Tabs>
   </Tabs.Tab>
   <Tabs.Tab>
+In one terminal, start Lightpanda:
+
+```sh copy
+lightpanda serve
+```
+
+In another terminal, from the project directory:
+
 ```sh copy
 go run main.go
 ```
+
+Lightpanda listens on `127.0.0.1:9222` by default, the address the script connects to. Find every `serve` flag, including host/port binding, CDP connection limits, and logging, in the [serve reference](/reference/cli/serve#options).
   </Tabs.Tab>
   <Tabs.Tab>
 <Tabs items={['JavaScript', 'Python']} className="-mb-4" storageKey="quickstart-client-lang">
@@ -347,15 +350,31 @@ go run main.go
 ```sh copy
 node index.js
 ```
+
+`BiDiServer.launch()` starts Lightpanda for the script. To pass [`serve` flags](/reference/cli/serve#options), list them in `args`, like `BiDiServer.launch({ args: ['--obey-robots'] })`.
   </Tabs.Tab>
   <Tabs.Tab id="run-selenium-py" className="m-0">
+In one terminal, start Lightpanda with the `webdriver` protocol, which Selenium needs:
+
+```sh copy
+lightpanda serve --protocol webdriver
+```
+
+In another terminal, from the directory where you saved `script.py`:
+
 ```sh copy
 python script.py
 ```
+
+Lightpanda listens on `127.0.0.1:9222` by default, the address the script connects to. Find every `serve` flag, including host/port binding, CDP connection limits, and logging, in the [serve reference](/reference/cli/serve#options).
   </Tabs.Tab>
 </Tabs>
   </Tabs.Tab>
 </Tabs>
+
+<Callout type="info" emoji="ℹ️">
+  Respect `robots.txt` and avoid high-frequency requests against small sites. Pass `--obey-robots` to have Lightpanda follow `robots.txt` for you.
+</Callout>
 
 You should see the first quote printed to your terminal. For more complex examples, like filling a form and waiting for dynamic results, see [Interact with a webpage](/guides/interact-with-a-webpage).
 
