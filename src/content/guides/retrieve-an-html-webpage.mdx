@@ -35,18 +35,16 @@ Install the `lightpanda` and the [`puppeteer-core`](https://www.npmjs.com/packag
   <Tabs.Tab id="puppeteer" className="m-0">
 ```sh copy
 npm install --save puppeteer-core @lightpanda/browser
-npx @lightpanda/browser install
 ```
   </Tabs.Tab>
   <Tabs.Tab id="playwright" className="m-0">
 ```sh copy
 npm install --save playwright-core @lightpanda/browser
-npx @lightpanda/browser install
 ```
   </Tabs.Tab>
 </Tabs>
 
-This guide uses a local Lightpanda instance: `npx @lightpanda/browser install` downloads the browser to `~/.cache/lightpanda-node`, and `lightpanda.serve()` starts it from there. The code can be adapted to connect to [Lightpanda Cloud](/run-on-lightpanda-cloud/getting-started).
+This guide uses a local Lightpanda instance: `@lightpanda/browser` ships the browser for your platform, and `lightpanda.serve()` starts it. The code can be adapted to connect to [Lightpanda Cloud](/run-on-lightpanda-cloud/getting-started).
 
 ## Create index.js
 
