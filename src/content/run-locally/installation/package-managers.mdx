@@ -52,6 +52,45 @@ apt-get update && apt-get install -y lightpanda
 
 New releases then come with regular APT upgrades.
 
+## npm
+
+Prerequisites:
+
+- Node.js 22.23.4 or later.
+- Linux (glibc) or macOS, on x64 or arm64.
+
+In your Node.js project directory, install the [`@lightpanda/browser`](https://www.npmjs.com/package/@lightpanda/browser) package. The browser binary for your platform comes with it.
+
+```sh copy
+npm install @lightpanda/browser
+```
+
+In Docker, use a Debian-based Node.js image such as `node:22-slim`: Alpine images use musl, and the package only ships glibc binaries.
+
+The package runs the browser release it bundles. To run another release, download it from the same project directory:
+
+```sh copy
+npx @lightpanda/browser install 1.0.6
+```
+
+Replace `1.0.6` with the release you want, or remove it to get the latest nightly. The binary goes to `~/.cache/lightpanda-node` and replaces the bundled one.
+
+To keep using a Lightpanda binary you installed another way, set `LIGHTPANDA_EXECUTABLE_PATH` to its path in a `.env` file at the root of your project:
+
+```sh copy
+echo "LIGHTPANDA_EXECUTABLE_PATH=$(which lightpanda)" >> .env
+```
+
+Then load the file when you run your script:
+
+```sh copy
+node --env-file=.env index.js
+```
+
+This binary takes precedence over the bundled one and over the one `npx @lightpanda/browser install` downloads.
+
+To start the browser from your code, see the [package README](https://www.npmjs.com/package/@lightpanda/browser#usage).
+
 ## Telemetry
 
 By default, Lightpanda collects and sends usage telemetry. This can be disabled by setting an environment variable `LIGHTPANDA_DISABLE_TELEMETRY=true`. For more on telemetry, see [Confidentiality and telemetry](/core-concepts/local-vs-cloud#confidentiality-and-telemetry).
