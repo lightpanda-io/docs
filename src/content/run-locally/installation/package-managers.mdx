@@ -52,6 +52,24 @@ apt-get update && apt-get install -y lightpanda
 
 New releases then come with regular APT upgrades.
 
+## Nix
+
+The Lightpanda repository is a [Nix flake](https://wiki.nixos.org/wiki/Flakes) for Linux, on x86_64 and aarch64. Nix builds the browser from sources the first time.
+
+Run a release:
+```sh copy
+nix run github:lightpanda-io/browser/1.0.7 -- --help
+```
+
+Without a version (`github:lightpanda-io/browser`), Nix builds the latest commit of `main`.
+
+To add Lightpanda to your own flake, declare it as an input:
+```nix copy
+{
+  inputs.lightpanda.url = "github:lightpanda-io/browser/1.0.7";
+}
+```
+
 ## npm
 
 Prerequisites:
