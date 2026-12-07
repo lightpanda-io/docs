@@ -5,6 +5,8 @@
 // Guide paths: quickstarts/*, guides/*, getting-started*
 // Reference paths: everything else
 
+import { ORGANIZATION_ID } from '@lightpanda/common/components/OrganizationJsonLd'
+
 interface DocsAutoJsonLdProps {
   title: string
   description: string
@@ -34,20 +36,8 @@ export function buildDocsSchema({ title, description, filePath }: DocsAutoJsonLd
   const baseSchema = {
     '@context': 'https://schema.org' as const,
     url,
-    author: {
-      '@type': 'Organization' as const,
-      name: 'Lightpanda',
-      url: 'https://lightpanda.io',
-    },
-    publisher: {
-      '@type': 'Organization' as const,
-      name: 'Lightpanda',
-      url: 'https://lightpanda.io',
-      logo: {
-        '@type': 'ImageObject' as const,
-        url: 'https://cdn.lightpanda.io/website/assets/images/opengraph/og.png',
-      },
-    },
+    author: { '@id': ORGANIZATION_ID },
+    publisher: { '@id': ORGANIZATION_ID },
     about: {
       '@id': 'https://lightpanda.io/#software',
     },
