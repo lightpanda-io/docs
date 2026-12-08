@@ -1,5 +1,9 @@
 import { DNSPrefetch } from '@lightpanda/common/components/DNSPrefetch'
 import { Favicon } from '@lightpanda/common/components/Favicon'
+import {
+  ORGANIZATION_ID,
+  OrganizationJsonLd,
+} from '@lightpanda/common/components/OrganizationJsonLd'
 import { Fira_Code, Fira_Sans } from 'next/font/google'
 import { Head as NextraHead } from 'nextra/components'
 import { getPageMap } from 'nextra/page-map'
@@ -51,6 +55,7 @@ export default async function RootLayout({
         />
         <Favicon />
         <DNSPrefetch />
+        <OrganizationJsonLd />
         <link rel="alternate" type="text/markdown" href="/llms.txt" />
         <script
           type="application/ld+json"
@@ -63,15 +68,7 @@ export default async function RootLayout({
               description:
                 'Official documentation for Lightpanda headless browser — installation, quickstart guides, API reference, and cloud deployment.',
               about: { '@id': 'https://lightpanda.io/#software' },
-              publisher: {
-                '@type': 'Organization',
-                name: 'Lightpanda',
-                url: 'https://lightpanda.io',
-                logo: {
-                  '@type': 'ImageObject',
-                  url: 'https://cdn.lightpanda.io/website/assets/images/opengraph/og.png',
-                },
-              },
+              publisher: { '@id': ORGANIZATION_ID },
             }).replace(/</g, '\\u003c'),
           }}
         />
