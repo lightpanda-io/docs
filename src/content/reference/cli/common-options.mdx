@@ -43,10 +43,14 @@ common options:
           Path to a file to load cookies from (read-only). Either a JSON
           array in the CDP/Puppeteer format, or a Netscape cookie file (the
           cookies.txt format written by curl and wget). The format is
-          detected from the file's contents.
+          detected from the file's contents. mcp loads them into its
+          default session only.
           Defaults to no cookie loading.
   --cookie-jar <PATH>
           Path to a JSON file to save cookies to on exit (write-only).
+          serve saves them when a CDP browser context closes instead;
+          with several clients, the last to close wins. mcp saves its
+          default session only.
           Defaults to no cookie saving.
   --cors-store-entry-limit <INT>
           Maximum number of entries kept in the CorsStore. 0 means no limit.
@@ -65,6 +69,10 @@ common options:
                            animationcancel for CSS animations, for pages
                            that wait on them. Initial implementation can
                            be CPU-heavy.
+             computedstyle getComputedStyle reads every property from
+                           the stylesheets, not only the ones layout
+                           uses. Shorthands and lengths are currently
+                           returned as written.
              privatecache  Let the HTTP cache (--http-cache-dir) store
                            responses with a Set-Cookie header, removing
                            the header. The cache and the cookie store
@@ -90,6 +98,12 @@ common options:
                          first 16KB is read, for naturalWidth and
                          naturalHeight (PNG, GIF, JPEG and WebP; 0 for
                          other formats). Delays the window load event.
+
+             media       <audio> and <video> sources, so that error and the
+                         load events reflect the real HTTP status, and
+                         duration when possible. Nothing is decoded: at most
+                         two 16KB ranges are read. Delays the window load
+                         event.
 
              stylesheet  Fetch external <link rel=stylesheet> resources so
                          their rules contribute to computed styles (and
@@ -121,7 +135,7 @@ common options:
           libcurl's CURLOPT_SSL_EC_CURVES.
   --http-debug
           Enables libcurl verbose output. Output written directly to stderr
-          by licurl and does not follow the configured log format.
+          by libcurl and does not follow the configured log format.
           Defaults to off (not set).
   --http-header <HEADER>
           Extra custom header added to every outgoing HTTP request, including redirections,

@@ -18,11 +18,12 @@ options:
           for example, when --host is 0.0.0.0. Every request, WebSocket
           upgrades included, accepts this name as the Host header,
           alongside IP literals and localhost.
-          Defaults to --host value.
+          Defaults to --host value, or 127.0.0.1 when --host is 0.0.0.0
+          or ::.
   --cdp-allow-timezone-override
           Let the CDP command Emulation.setTimezoneOverride change the
           time zone at runtime. The zone is one per process: an override
-          set on one connection is also seen by the others Without this flag
+          set on one connection is also seen by the others. Without this flag
           the command is accepted and ignored; see also --timezone.
           Defaults to false.
   --cdp-max-connections <INT>
@@ -38,10 +39,6 @@ options:
   --cdp-max-pending-connections <INT>
           Maximum pending connections in the accept queue.
           Defaults to 128.
-  --cookie-jar <PATH>
-          Path to a JSON file to save cookies to when a CDP browser context
-          closes (write-only). With several clients, the last to close wins.
-          Defaults to no cookie saving.
   --disable-metrics
           Disables the /metrics endpoint (Prometheus text format).
           Defaults to false (the endpoint is exposed).
@@ -72,8 +69,8 @@ options:
           Defaults to none, rejecting any upgrade that sends an Origin.
   --unix-socket <PATH>
           Listen on this Unix-domain socket (mode 0600) instead of TCP.
-          Must be absolute. Cannot be combined with --host, --port or
-          --advertise-host.
+          Must be absolute, without ':'. Cannot be combined with --host,
+          --port or --advertise-host.
 ```
 
 The command also accepts the [common options](/reference/cli/common-options).
