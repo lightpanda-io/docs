@@ -128,7 +128,7 @@ Primitive failures throw JavaScript exceptions. The complete list:
 | `Page must be called with new` | `Page(...)` was called without `new`. Use `new Page()`. |
 | `extract is not defined` (or `click`, `fill`, ...) | Primitives are methods on the page object, not globals. Use `page.extract(...)`, not a bare `extract(...)`. |
 | `page is not navigated or has been closed` | A method ran on a fresh `new Page()`, or on a closed page, before `await page.goto(url)`. |
-| `page handle is no longer valid` | A re-`goto` on the same page object that failed or timed out: the old frame is torn down before the new navigation's outcome is known, so a rejected re-navigation leaves the handle bound to a removed frame. A **successful** re-goto rebinds the same object to the new frame and keeps working; sibling pages from other `new Page()` calls are unaffected either way. |
+| `page handle is no longer valid` | A re-`goto` on the same page object that has not succeeded: still in flight (not awaited), failed or timed out. The old frame is torn down before the new navigation's outcome is known, so until a re-navigation succeeds the handle is bound to a removed frame. A **successful** re-goto rebinds the same object to the new frame and keeps working; sibling pages from other `new Page()` calls are unaffected either way. |
 | `ReferenceError: document is not defined` | You tried to use browser DOM APIs in the agent context. Use `extract(...)` or page `evaluate(...)`. |
 | `ReferenceError: require is not defined` | Agent scripts are not Node.js scripts. |
 | `no page loaded - run page.goto(url) first` | A page-dependent primitive ran before navigation. |
