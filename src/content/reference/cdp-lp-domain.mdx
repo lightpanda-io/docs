@@ -159,7 +159,7 @@ Reports what went wrong, or was left out, while loading the main frame. Use it t
 | `navigateError` | string, optional | Why the last navigation failed. |
 | `jsErrors` | integer | Uncaught script errors. |
 | `unsupported` | object | Calls into unsupported features, by key: `webgl`, `canvas2d`. |
-| `skipped` | object | Resources not loaded because of [`--load-resources`](/reference/cli/common-options#options) or `LP.configureLoading`, by key: `iframe`, `worker`, `image`, `stylesheet`, `beacon`. |
+| `skipped` | object | Resources not loaded because of [`--load-resources`](/reference/cli/common-options#options) or `LP.configureLoading`, by key: `iframe`, `worker`, `image`, `stylesheet`, `beacon`, `media`. |
 | `missingGlobals` | array of strings | Globals named by uncaught `ReferenceError`s, deduplicated and capped. |
 | `failed` | object | Sub-resource loads that got a status of 400 or more, or a network error, by key: `script`, `fetch`, `xhr`. |
 | `blocked` | object | The 403 and 429 responses among `failed`, by key: `script`, `fetch`, `xhr`. |
@@ -347,6 +347,7 @@ Chooses which sub-resources the session loads, overriding [`--load-resources`](/
 | `externalStylesheets` | boolean | No | Value of `--load-resources` | Loads external stylesheets. |
 | `images` | boolean | No | Value of `--load-resources` | Requests images. |
 | `beacon` | boolean | No | Value of `--load-resources` | Sends `navigator.sendBeacon` requests. |
+| `media` | boolean | No | Value of `--load-resources` | Requests `<audio>` and `<video>` sources. |
 
 Returns an empty object.
 
