@@ -114,7 +114,7 @@ The [method tables](#calling-methods) give each method's return value. Notes on 
 | `waitForSelector` | `timeout` defaults to 5000ms once the page has reached `load`, or 15000ms (the navigation budget plus 5000) if it hasn't yet. A script cannot act on that ID, since every method takes a CSS selector. |
 | `waitForScript` | Same default-`timeout` rule as `waitForSelector`. Re-evaluates the script in the page context until it returns truthy. |
 | `waitForState` | Takes one of the [load states](#load-states). `timeout` defaults to 5000ms. |
-| `callPageTool` | The string is the text of an MCP-style `content` array, or JSON for any other value. A tool that throws or rejects, or returns `isError: true`, throws its message in the script. If the tool navigates, the string ends with `(Navigated to <url>, HTTP <status>, title: <title>)`. An unknown name throws `No WebMCP tool named "<name>" on this page; pageTools lists them.` |
+| `callPageTool` | The string is the text of an MCP-style `content` array, otherwise the value as text, JSON-encoded when it is an object or array. A tool that throws or rejects, or returns `isError: true`, throws its message in the script. If the tool navigates, the string ends with `(Navigated to <url>, HTTP <status>, title: <title>)`. An unknown name throws `No WebMCP tool named "<name>" on this page; pageTools lists them.` |
 | `getCookies` | A saved script never records it (`--save`), but a script you write can call it. |
 
 The decision model behind `classify`, `acceptCookies` and `login` needs `TYPESAFE_API_KEY` (the default provider), or a Google key (`GOOGLE_API_KEY` or `GEMINI_API_KEY`) with `LIGHTPANDA_DECISION_PROVIDER=gemini`. Without a key, these calls throw `<method>: no decision model key is set`.
