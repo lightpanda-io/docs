@@ -203,7 +203,7 @@ Evaluate JavaScript in the current page context — an escape hatch for page-sid
 |---|---|---|---|
 | `script` | string | yes | JavaScript run in the page context. A bare trailing expression, or `return` with top-level `await`, is the result. |
 | `url` | string | no | Optional URL to navigate to before evaluating. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `timeout` | integer | no | Optional timeout in milliseconds for the navigation to `url`; it does not bound the script. Defaults to 10000. |
 | `save` | string | no | Optional bridge-store key. The evaluate's return value is stored under this name and re-exposed as `lp.<name>` to subsequent evaluates. Objects, arrays, and strings are serialized automatically — no JSON.stringify needed. |
 
 Recorded in saved scripts.
@@ -274,6 +274,7 @@ Click on an interactive element. Provide either a CSS selector (preferred for re
 |---|---|---|---|
 | `selector` | string | no | CSS selector of the element to click. Preferred over backendNodeId. |
 | `backendNodeId` | integer | no | The backend node ID of the element to click. |
+| `waitForPopup` | boolean | no | Set false only on known pages where delayed popups can be ignored. Synchronous popups are still followed. Defaults to `true`. |
 
 Recorded in saved scripts. Reports the resulting page state (`url`, `httpStatus`, `title`).
 
@@ -321,7 +322,8 @@ Press a keyboard key, dispatching keydown and keyup events. Use key names like '
 |---|---|---|---|
 | `key` | string | yes | The key to press (e.g. 'Enter', 'Tab', 'a'). |
 | `selector` | string | no | Optional CSS selector of the element to target. Preferred over backendNodeId. |
-| `backendNodeId` | integer | no | Optional backend node ID of the element to target. Defaults to the document when neither selector nor backendNodeId is provided; 0 is treated as omitted. |
+| `backendNodeId` | integer | no | Optional backend node ID of the element to target. Defaults to the focused element (document.activeElement) when neither selector nor backendNodeId is provided; 0 is treated as omitted. |
+| `waitForPopup` | boolean | no | Set false only on known pages where delayed popups can be ignored. Synchronous popups are still followed. Defaults to `true`. |
 
 Recorded in saved scripts. Reports the resulting page state (`url`, `httpStatus`, `title`).
 
@@ -451,6 +453,8 @@ Cookies stored in the browser. Defaults to cookies whose domain matches the curr
 |---|---|---|---|
 | `url` | string | no | Restrict output to cookies matching this URL's host. Defaults to the current page. An empty string is treated as omitted. |
 | `all` | boolean | no | If true, dump every cookie regardless of host. Overrides `url`. Defaults to `false`. |
+
+Callable from a script, but never recorded in saved scripts.
 
 ### getEnv
 
