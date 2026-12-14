@@ -29,11 +29,13 @@ Connect to the region nearest your script. The snippets below all use `euwest`:
 
 <Tabs items={['CDP URL', 'Puppeteer', 'Playwright', 'Chromedp']}>
   <Tabs.Tab>
-The raw endpoint every CDP client connects to:
+The raw endpoint every CDP client connects to, with your token in an `Authorization: Bearer YOUR_TOKEN` header:
 
 ```text copy
-wss://euwest.cloud.lightpanda.io/ws?token=YOUR_TOKEN&browser=lightpanda
+wss://euwest.cloud.lightpanda.io/ws?browser=lightpanda
 ```
+
+If your client can't set headers on the WebSocket connection, pass the token as a `token` query parameter instead: `wss://euwest.cloud.lightpanda.io/ws?token=YOUR_TOKEN&browser=lightpanda`.
   </Tabs.Tab>
   <Tabs.Tab>
 We recommend storing your token in an environment variable rather than hard-coding it in your script:
@@ -48,7 +50,8 @@ Then connect Puppeteer:
 import puppeteer from 'puppeteer-core';
 
 const browser = await puppeteer.connect({
-  browserWSEndpoint: `wss://euwest.cloud.lightpanda.io/ws?token=${process.env.LPD_TOKEN}`,
+  browserWSEndpoint: 'wss://euwest.cloud.lightpanda.io/ws',
+  headers: { Authorization: `Bearer ${process.env.LPD_TOKEN}` },
 });
 ```
 
@@ -66,9 +69,9 @@ Then connect Playwright:
 ```js copy
 import { chromium } from 'playwright-core';
 
-const browser = await chromium.connectOverCDP(
-  `wss://euwest.cloud.lightpanda.io/ws?token=${process.env.LPD_TOKEN}`,
-);
+const browser = await chromium.connectOverCDP('wss://euwest.cloud.lightpanda.io/ws', {
+  headers: { Authorization: `Bearer ${process.env.LPD_TOKEN}` },
+});
 ```
 
 See the [Playwright page](/usage/cdp/playwright) for a complete script.
@@ -84,7 +87,8 @@ Then connect Chromedp:
 
 ```go copy
 ctx, cancel := remote.NewAllocator(context.Background(),
-    "wss://euwest.cloud.lightpanda.io/ws?token="+os.Getenv("LPD_TOKEN"), remote.NoModifyURL,
+    "wss://euwest.cloud.lightpanda.io/ws", remote.NoModifyURL,
+    remote.WithDialHTTPHeader(http.Header{"Authorization": {"Bearer " + os.Getenv("LPD_TOKEN")}}),
 )
 defer cancel()
 ```
