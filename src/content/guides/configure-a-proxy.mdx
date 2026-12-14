@@ -100,7 +100,7 @@ Every account can use two shared proxies.
 - `datacenter`: a pool of shared datacenter IPs with automatic rotation. Accepts an optional `country` parameter (two-letter country code) to target a specific country.
 
 ```text copy
-wss://euwest.cloud.lightpanda.io/ws?proxy=datacenter&country=de&token=TOKEN
+wss://euwest.cloud.lightpanda.io/ws?proxy=datacenter&country=de
 ```
 
 Omit `proxy` and the session uses `fast_dc`. [Contact us](mailto:hello@lightpanda.io) for additional proxy options.
@@ -110,7 +110,7 @@ Omit `proxy` and the session uses `fast_dc`. [Contact us](mailto:hello@lightpand
 Add your proxy on the [proxies page](https://console.lightpanda.io/proxies) in the console, then pass its identifier as the `proxy` parameter. The console generates the identifier and shows it on the proxy's card. It is not the name you gave the proxy.
 
 ```text copy
-wss://euwest.cloud.lightpanda.io/ws?proxy=xK4mP2qR&token=TOKEN
+wss://euwest.cloud.lightpanda.io/ws?proxy=xK4mP2qR
 ```
 
 The kind you set on the proxy, datacenter or residential, is a label. It does not change how the session connects.

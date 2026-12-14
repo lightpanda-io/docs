@@ -100,15 +100,15 @@ Lightpanda Cloud exposes the MCP server over [Streamable HTTP](https://modelcont
 - `https://euwest.cloud.lightpanda.io/mcp` (Europe West)
 - `https://uswest.cloud.lightpanda.io/mcp` (US West)
 
-Pass your API token either as a `token` query parameter or in an `Authorization: Bearer TOKEN` header:
-
-```text copy
-https://euwest.cloud.lightpanda.io/mcp?token=TOKEN
-```
+Pass your API token in an `Authorization: Bearer TOKEN` header, or as a `token` query parameter if your client can't set headers:
 
 ```text
 POST https://euwest.cloud.lightpanda.io/mcp
 Authorization: Bearer TOKEN
+```
+
+```text copy
+https://euwest.cloud.lightpanda.io/mcp?token=TOKEN
 ```
 
 The endpoint accepts the same `proxy` and `country` query parameters as the CDP endpoint. See [use a proxy on Lightpanda Cloud](/guides/configure-a-proxy#use-a-proxy-on-lightpanda-cloud).
@@ -176,8 +176,13 @@ Some hosts can only start a program on your machine, like the local server in th
       "args": [
         "-y",
         "mcp-remote",
-        "https://euwest.cloud.lightpanda.io/mcp?token=TOKEN"
-      ]
+        "https://euwest.cloud.lightpanda.io/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer TOKEN"
+      }
     }
   }
 }

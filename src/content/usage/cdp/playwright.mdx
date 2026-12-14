@@ -81,9 +81,9 @@ export LPD_TOKEN="your token here"
 ```js copy
 import playwright from "playwright-core";
 
-const browser = await playwright.chromium.connectOverCDP(
-  "wss://euwest.cloud.lightpanda.io/ws?token=" + process.env.LPD_TOKEN,
-);
+const browser = await playwright.chromium.connectOverCDP("wss://euwest.cloud.lightpanda.io/ws", {
+  headers: { Authorization: "Bearer " + process.env.LPD_TOKEN },
+});
 const context = await browser.newContext();
 const page = await context.newPage();
 
@@ -101,7 +101,8 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
     browser = p.chromium.connect_over_cdp(
-        "wss://euwest.cloud.lightpanda.io/ws?token=" + os.environ["LPD_TOKEN"]
+        "wss://euwest.cloud.lightpanda.io/ws",
+        headers={"Authorization": "Bearer " + os.environ["LPD_TOKEN"]},
     )
     context = browser.new_context()
     page = context.new_page()
@@ -131,7 +132,7 @@ By default the cloud serves [Lightpanda browsers](https://github.com/lightpanda-
 Use `browser=chrome` to select Google Chrome, or `browser=lightpanda` to force Lightpanda.
 
 ```text copy
-wss://euwest.cloud.lightpanda.io/ws?browser=chrome&token=TOKEN
+wss://euwest.cloud.lightpanda.io/ws?browser=chrome
 ```
 
 ### Proxies
@@ -143,7 +144,7 @@ The `proxy` parameter controls the outbound IP the cloud browser uses when fetch
 **datacenter** — a pool of shared datacenter IPs with automatic rotation. Accepts an optional `country` parameter (two-letter country code) to target a specific country.
 
 ```text copy
-wss://euwest.cloud.lightpanda.io/ws?proxy=datacenter&country=de&token=TOKEN
+wss://euwest.cloud.lightpanda.io/ws?proxy=datacenter&country=de
 ```
 
 [Contact us](mailto:hello@lightpanda.io) for additional proxy options.

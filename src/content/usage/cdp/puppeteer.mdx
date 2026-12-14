@@ -57,7 +57,8 @@ export LPD_TOKEN="your token here"
 import puppeteer from 'puppeteer-core'
 
 const browser = await puppeteer.connect({
-  browserWSEndpoint: 'wss://euwest.cloud.lightpanda.io/ws?token=' + process.env.LPD_TOKEN,
+  browserWSEndpoint: 'wss://euwest.cloud.lightpanda.io/ws',
+  headers: { Authorization: 'Bearer ' + process.env.LPD_TOKEN },
 })
 const context = await browser.createBrowserContext()
 const page = await context.newPage()
@@ -85,7 +86,7 @@ Connect to the region nearest to you:
 By default the cloud runs [Lightpanda](https://github.com/lightpanda-io/browser). Use `browser=chrome` to request a Google Chrome instance instead, or `browser=lightpanda` to explicitly force Lightpanda.
 
 ```text copy
-wss://euwest.cloud.lightpanda.io/ws?browser=chrome&token=TOKEN
+wss://euwest.cloud.lightpanda.io/ws?browser=chrome
 ```
 
 ### Proxies
@@ -97,7 +98,7 @@ The `proxy` parameter controls the outbound IP the cloud browser uses when fetch
 **datacenter** — a pool of shared datacenter IPs with automatic rotation. Accepts an optional `country` parameter (two-letter country code) to target a specific country.
 
 ```text copy
-wss://euwest.cloud.lightpanda.io/ws?proxy=datacenter&country=de&token=TOKEN
+wss://euwest.cloud.lightpanda.io/ws?proxy=datacenter&country=de
 ```
 
 [Contact us](mailto:hello@lightpanda.io) for additional proxy options.
