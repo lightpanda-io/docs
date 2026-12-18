@@ -16,7 +16,16 @@ Sign up at [console.lightpanda.io/signup](https://console.lightpanda.io/signup).
 Your token is shown once, when you generate it. Save it somewhere safe. If you lose it, generate a new one from the console.
 </Callout>
 
-Each token has permissions, set when you create or edit it on the [tokens page](https://console.lightpanda.io/tokens) of the console. CDP, MCP and the HTTP API need the **Browser API** permission: a token without it is rejected with HTTP `401`.
+Each token has permissions, set when you create or edit it on the [tokens page](https://console.lightpanda.io/tokens) of the console:
+
+| Permission | What the token can call |
+|---|---|
+| Browser API | CDP, MCP and the HTTP API. |
+| Manage API | The [Manage API](/reference/manage-api). |
+
+A token without the permission is rejected with HTTP `401`. Tokens created before permissions existed have the Browser API permission only.
+
+A token you disable, or a permission you remove, can keep working for up to 40 minutes.
 
 ## Connect your CDP client to Lightpanda Cloud
 
@@ -99,7 +108,7 @@ See the [Chromedp page](/usage/cdp/chromedp) for a complete script.
   </Tabs.Tab>
 </Tabs>
 
-For troubleshooting, your recent sessions and their logs are on the [sessions page](https://console.lightpanda.io/sessions) in the console.
+For troubleshooting, your recent sessions and their logs are on the [sessions page](https://console.lightpanda.io/sessions) in the console. The logs of a session are uploaded after it ends.
 
 ### Connection options
 
@@ -114,3 +123,4 @@ The cloud also exposes:
 - a **[playground](/run-on-lightpanda-cloud/playground)** to write and run a script from the console, with no local setup at all.
 - an **[HTTP API](/usage/api)** to fetch a page's HTML or Markdown in a single request, with no CDP script.
 - an **[MCP](/usage/mcp)** server to drive the browser from AI applications over the Model Context Protocol.
+- a **[Manage API](/reference/manage-api)** to list your sessions, read their logs and manage your proxies from your own code.

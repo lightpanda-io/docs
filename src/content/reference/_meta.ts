@@ -8,6 +8,7 @@ const meta: MetaRecord = {
     },
   },
   'http-api': 'HTTP API',
+  'manage-api': 'Manage API',
   'cdp-lp-domain': 'CDP LP domain',
   'browser-tools': 'Browser tools',
   'mcp-tools': 'MCP tools',
