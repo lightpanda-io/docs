@@ -18,7 +18,7 @@ export const DocsJsonLd = () => {
       url: 'https://lightpanda.io',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://cdn.lightpanda.io/website/assets/images/opengraph/og.png',
+        url: 'https://cdn.lightpanda.io/website/assets/images/opengraph/og-v3.png',
       },
     },
   }
