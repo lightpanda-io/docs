@@ -203,7 +203,7 @@ Evaluate JavaScript in the current page context — an escape hatch for page-sid
 |---|---|---|---|
 | `script` | string | yes | JavaScript run in the page context. A bare trailing expression, or `return` with top-level `await`, is the result. |
 | `url` | string | no | Optional URL to navigate to before evaluating. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds for the navigation to `url`; it does not bound the script. Defaults to 10000. |
+| `timeout` | integer | no | Optional timeout in milliseconds, for the navigation to `url` and, separately, for a promise the script returns to settle. Defaults to 10000 for the navigation and 30000 for the promise. |
 | `save` | string | no | Optional bridge-store key. The evaluate's return value is stored under this name and re-exposed as `lp.<name>` to subsequent evaluates. Objects, arrays, and strings are serialized automatically — no JSON.stringify needed. |
 
 Recorded in saved scripts.
@@ -430,7 +430,7 @@ These tools inspect browser state outside the DOM.
 | [`consoleLogs`](#consolelogs) | Read buffered console messages |
 | [`getUrl`](#geturl) | Show the current page URL |
 | [`getCookies`](#getcookies) | Show stored cookies |
-| [`getEnv`](#getenv) | Read or list LP_* env vars |
+| [`getEnv`](#getenv) | List or check LP_* env vars |
 | [`popups`](#popups) | List windows the page opened, or switch to one |
 
 ### consoleLogs
@@ -458,11 +458,11 @@ Callable from a script, but never recorded in saved scripts.
 
 ### getEnv
 
-With `name`: read an LP_* env var (other namespaces report as not set) — for non-secret config only (base URLs, flags). Without `name`: list LP_* names that are set (no values) — safe credential discovery. For secrets, pass `$LP_*` placeholders in tool args; never request a credential by name (the value would land in your context).
+List the LP_* env vars that are set, or with `name` say whether one is set. Never returns values: pass `$LP_*` placeholders in other tools' args and the browser substitutes them, so the value stays out of your context.
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `name` | string | no | Optional. If provided, must start with LP_; returns the value. If omitted, returns the list of LP_* names that are set. |
+| `name` | string | no | Optional. An LP_* name to check. If omitted, returns the list of LP_* names that are set. |
 
 ### popups
 
