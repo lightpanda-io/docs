@@ -1,0 +1,170 @@
+---
+title: Manage API
+description: Reference of the Lightpanda Cloud Manage API endpoints, to list your sessions, read their logs and manage your proxies over HTTP.
+---
+
+# Manage API
+
+List your Lightpanda Cloud sessions, read their logs and manage your proxies over HTTP. See [how to give a token the Manage API permission](/run-on-lightpanda-cloud/getting-started#create-an-account-and-token) before your first request.
+
+The OpenAPI specification is served at [manage.lightpanda.io/openapi.yaml](https://manage.lightpanda.io/openapi.yaml).
+
+## Request
+
+Every endpoint is under `https://manage.lightpanda.io/v1`, whatever region your sessions run in.
+
+Send your token in an `Authorization: Bearer YOUR_TOKEN` header. The API does not read a `token` query parameter. `GET /v1/me` returns the `user_id` and `token_id` of the token, which makes it the shortest way to test one:
+
+```sh copy
+curl -H "Authorization: Bearer YOUR_TOKEN" \
+  https://manage.lightpanda.io/v1/me
+```
+
+Requests with a body need the `Content-Type: application/json` header. A body or a query string with an unknown field is rejected with a `400`, so a typo like `limt=10` fails instead of being ignored.
+
+## Proxies
+
+`GET /v1/proxies` lists the proxies your sessions can use: the shared proxies first, then the ones you added, oldest first. The other endpoints only work on your own proxies and answer `404` for a shared one.
+
+| Endpoint | Description |
+|---|---|
+| `GET /v1/proxies` | List your proxies. |
+| `POST /v1/proxies` | Add a proxy. Returns `201` with the proxy. |
+| `PATCH /v1/proxies/{name}` | Update one of your proxies. Only the fields you send change. |
+| `DELETE /v1/proxies/{name}` | Delete one of your proxies. Returns `204`, and the address and credentials are erased. |
+
+`POST` and `PATCH` take the following body:
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `display_name` | string | On `POST` | — | 3 to 32 characters. |
+| `vendor` | string | On `POST` | — | The provider of the proxy. `PATCH` rejects it: the vendor can't be changed. |
+| `kind` | `datacenter` \| `residential` | On `POST` | — | — |
+| `address` | string | On `POST` | — | `host:port`, with a port between 1 and 65535. |
+| `description` | string | No | — | — |
+| `username` | string | No | — | — |
+| `password` | string | No | — | Stored encrypted. No endpoint returns it. |
+
+```sh copy
+curl -XPOST \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  https://manage.lightpanda.io/v1/proxies \
+  --data '{
+    "display_name": "My proxy",
+    "vendor": "acme",
+    "kind": "residential",
+    "address": "proxy.example.com:8000",
+    "username": "user",
+    "password": "secret"
+  }'
+```
+
+The API doesn't check that the proxy is reachable. A wrong address or wrong credentials show up when a session uses the proxy.
+
+`PATCH` can't remove a field: `null` is the same as leaving the field out. Send at least one field, or the request is a `400`.
+
+A proxy is returned with these fields. Shared proxies only have the first four.
+
+| Field | Type | Description |
+|---|---|---|
+| `name` | string | The identifier to pass as the [`proxy` parameter](/guides/configure-a-proxy#use-a-proxy-on-lightpanda-cloud) of a session and as `{name}` in the endpoints above. Generated for your own proxies, 8 characters long. |
+| `display_name` | string | The label you gave the proxy. |
+| `kind` | `datacenter` \| `residential` | — |
+| `scope` | `shared` \| `dedicated` | `dedicated` for the proxies you added. |
+| `vendor` | string | — |
+| `address` | string | `host:port`. |
+| `description` | string, optional | — |
+| `username` | string, optional | — |
+| `created_at`, `updated_at` | string | RFC 3339 date. |
+
+## Sessions
+
+A session is one browser run on Lightpanda Cloud. The endpoints return the sessions of your account, whichever token opened them.
+
+| Endpoint | Description |
+|---|---|
+| `GET /v1/sessions` | List your sessions, most recent first. |
+| `GET /v1/sessions/{id}` | Get one session. |
+| `GET /v1/sessions/{id}/logs/cdp` | The CDP messages exchanged during the session, as a JSON array. |
+| `GET /v1/sessions/{id}/logs/container` | The output of the browser container, as plain text. |
+
+Both logs are uploaded after the session ends. Until then, the CDP logs are `[]` and the container logs are an empty body. The CDP logs of a Lightpanda session are always `[]`.
+
+`GET /v1/sessions` accepts the following query parameters:
+
+| Parameter | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `proxies` | list of strings | No | — | Only the sessions that used one of these proxies, by `name`. An unknown name is a `400`. |
+| `tokens` | list of UUIDs | No | — | Only the sessions opened with one of these token ids. |
+| `browser_kinds` | list of `chrome` \| `lightpanda` | No | — | Only the sessions that ran one of these browsers. |
+| `from` | RFC 3339 date | No | — | Only the sessions created at or after this date. |
+| `until` | RFC 3339 date | No | — | Only the sessions created before this date. |
+| `limit` | int | No | `100` | Number of sessions to return, from 1 to 1000. |
+| `offset` | int | No | `0` | Number of sessions to skip. |
+
+A list takes several values as `tokens=a,b`, `tokens=a&tokens=b` or `tokens[]=a&tokens[]=b`. In `from` and `until`, encode the `+` of a time zone offset as `%2B`, or use `Z`.
+
+```sh copy
+curl -H "Authorization: Bearer YOUR_TOKEN" \
+  "https://manage.lightpanda.io/v1/sessions?browser_kinds=lightpanda&from=2026-12-01T00:00:00Z&limit=10"
+```
+
+To read every session, raise `offset` by `limit` until a page comes back with fewer than `limit` sessions. Sessions opened in the meantime shift the pages, so set `until` to the time you started.
+
+A session is returned with these fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | UUID | — |
+| `token_id` | UUID | The token that opened the session. |
+| `state` | `running` \| `finalizing` \| `done` | `finalizing` means the session ended and its proxy usage isn't counted yet. |
+| `created_at` | string | RFC 3339 date. |
+| `ended_at` | string \| null | `null` while the session runs. |
+| `duration` | int | In milliseconds. `0` while the session runs. |
+| `proxy` | object \| null | The `name` and `display_name` of the proxy the session used. `active` is `false` if the proxy was deleted since. |
+| `country` | string \| null | The two-letter country code requested for the proxy. |
+| `bandwidth_in`, `bandwidth_out` | int \| null | Bytes received and sent through the proxy. `null` until the state is `done`. |
+| `conns` | int \| null | Number of connections made through the proxy. `null` until the state is `done`. |
+| `browser_kind` | `chrome` \| `lightpanda` | — |
+
+For example, a session that has ended:
+
+```json
+{
+  "id": "SESSION_ID",
+  "token_id": "TOKEN_ID",
+  "state": "done",
+  "created_at": "2026-12-18T06:27:28.70279Z",
+  "ended_at": "2026-12-18T06:27:43.747615Z",
+  "duration": 15044,
+  "proxy": {
+    "name": "fast_dc",
+    "display_name": "fast_dc",
+    "active": true
+  },
+  "country": null,
+  "bandwidth_in": 1255822,
+  "bandwidth_out": 11203,
+  "conns": 1,
+  "browser_kind": "lightpanda"
+}
+```
+
+## Errors
+
+Errors return a plain-text body. For a `400` on a request body, it lists every invalid field, one per line, for example `kind: bad proxy kind`. For a `400` on a query string, it only gives the first invalid parameter.
+
+| Status | Cause |
+|---|---|
+| `400` | The body, a query parameter or a path parameter is invalid. |
+| `401` | The token is missing, invalid or disabled, or it doesn't have the Manage API permission. |
+| `404` | The proxy or the session doesn't exist, or it belongs to another account. |
+| `413` | The body is bigger than 1 MB. |
+| `415` | The `Content-Type` header isn't `application/json`. |
+| `429` | Your IP sent too many invalid tokens. |
+| `500` | The service hit an error. |
+
+**Invalid tokens are rate limited per IP.** After 3 requests with an invalid token, the API answers `429` until a wait is over. The wait starts at 1 second and doubles with each new failure, and a request sent during the wait counts as a failure. The `Retry-After` header gives the number of seconds left. The API forgets the failures of an IP 24 hours after the first one.
+
+Every response has an `X-Request-ID` header. Include it when you report a problem to the Lightpanda team.
