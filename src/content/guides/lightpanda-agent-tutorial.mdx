@@ -28,8 +28,8 @@ Find all flags and REPL commands in the [agent command reference](/reference/cli
 Export your HN credentials as `LP_*` env vars. The `LP_` prefix
 matters for security: Lightpanda only resolves these placeholders
 inside its own subprocess (so your password never reaches the LLM),
-and the `getEnv` tool refuses any variable that doesn't start with
-`LP_` (so the LLM can't read your other secrets).
+and the `getEnv` tool only says which `LP_*` variables are set, never
+their values (so the LLM can't read your secrets).
 
 ```sh copy
 export LP_HN_USERNAME="your-hn-handle"
