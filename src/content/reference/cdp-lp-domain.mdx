@@ -64,7 +64,7 @@ err := chromedp.Do(ctx, chromedp.Func(func(ctx context.Context, t *chromedp.Targ
 
 **Node IDs.** Commands that target an element take a `backendNodeId`. Get one from `LP.getSemanticTree`, `LP.getInteractiveElements`, `LP.detectForms` or `LP.waitForSelector`, or from a standard CDP command such as `DOM.describeNode`.
 
-**Frames.** Every command reads or acts on the main frame. A `backendNodeId` can point into an iframe: `LP.getSemanticTree`, `LP.getInteractiveElements` and `LP.getNodeDetails` then read that iframe's document. `LP.dump` with `withFrames` includes the iframes' documents in its HTML.
+**Frames.** Every command reads or acts on the main frame. A `backendNodeId` can point into an iframe: `LP.getSemanticTree`, `LP.getInteractiveElements` and `LP.getNodeDetails` then read that iframe's document, and `LP.dump` renders the node with that iframe's base URL, styles and layout. `LP.dump` with `withFrames` includes the iframes' documents in its HTML.
 
 **Errors.** A failed command returns a CDP error with code `-31998` and the error name as its message. The common names are:
 
