@@ -12,7 +12,7 @@ Framework.
 
 With Stagehand you can use natural language and code to control browser.
 
-Since Lightpanda supports [Accessibilty
+Since Lightpanda supports [Accessibility
 tree](https://github.com/lightpanda-io/browser/pull/1308), you can use it
 instead of Chrome with your Stagehand script.
 
@@ -20,9 +20,9 @@ instead of Chrome with your Stagehand script.
   This guide uses **CDP locally**. Lightpanda is started as a local process via the `@lightpanda/browser` npm package. For cloud usage, see the [Usage / CDP](/usage/cdp/puppeteer) section.
 </Callout>
 
-## Install the Lightanda and Stagehand dependencies
+## Install the Lightpanda and Stagehand dependencies
 
-If not set, create a new npm project and install Stagehand depencies.
+If not set, create a new npm project and install Stagehand dependencies.
 
 ```sh copy
 npm init
@@ -42,7 +42,7 @@ this guide is the 3.x one.
 
 ## Write your Stagehand script with Lightpanda
 
-Now you can create your Stagehand's. script to connectm by editing `index.js`
+Now you can create your Stagehand script to connect by editing `index.js`
 file.
 
 ```javascript copy
@@ -76,7 +76,7 @@ const stagehandopts = {
 
     await stagehand.init();
 
-    // Impportant: in the official documentation, Stagehand uses the default
+    // Important: in the official documentation, Stagehand uses the default
     // existing page. But Lightpanda requires an explicit page's creation
     // instead.
     const page = await stagehand.context.newPage();
@@ -98,7 +98,7 @@ const stagehandopts = {
 
 ## Run your script
 
-Before running you script, make sure you have a valid Anthropic api key
+Before running your script, make sure you have a valid Anthropic api key
 exported into the env var `ANTHROPIC_API_KEY`.
 You can also use [another
 model](https://docs.stagehand.dev/v3/configuration/models) supported by
