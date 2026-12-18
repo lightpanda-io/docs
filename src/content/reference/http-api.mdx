@@ -76,7 +76,7 @@ Errors return a plain-text body instead of the JSON response.
 | Status | Cause |
 |---|---|
 | `400` | The body has an unknown field or an invalid value. For an invalid value, the body starts with the parameter's name, for example `wait_event: bad wait event`, `format: bad format`, `proxy_name: bad proxy` or `country: bad country`. |
-| `401` | The token is missing or invalid. |
+| `401` | The token is missing or invalid, or it doesn't have the Browser API permission. |
 | `415` | The `Content-Type` header isn't `application/json`. |
 | `429` | A [plan limit](/run-on-lightpanda-cloud/limits-and-billing#when-you-reach-a-limit) is reached, or no browser is free in the region right now. |
 | `500` | The fetch failed or the service hit an error. A failed fetch returns a body that starts with `fetch:`. |
