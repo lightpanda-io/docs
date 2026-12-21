@@ -60,8 +60,6 @@ curl -XPOST \
   }'
 ```
 
-The API doesn't check that the proxy is reachable. A wrong address or wrong credentials show up when a session uses the proxy.
-
 `PATCH` can't remove a field: `null` is the same as leaving the field out. Send at least one field, or the request is a `400`.
 
 A proxy is returned with these fields. Shared proxies only have the first four.
