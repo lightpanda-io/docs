@@ -87,7 +87,7 @@ A session is one browser run on Lightpanda Cloud. The endpoints return the sessi
 | `GET /v1/sessions/{id}/logs/cdp` | The CDP messages exchanged during the session, as a JSON array. |
 | `GET /v1/sessions/{id}/logs/container` | The output of the browser container, as plain text. |
 
-Both logs are uploaded after the session ends. Until then, the CDP logs are `[]` and the container logs are an empty body. The CDP logs of a Lightpanda session are always `[]`.
+CDP logs are available for sessions opened over CDP. Logs are uploaded after the session ends: if a response is empty, retry a few seconds later.
 
 `GET /v1/sessions` accepts the following query parameters:
 
