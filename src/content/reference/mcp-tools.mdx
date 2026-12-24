@@ -36,7 +36,7 @@ The tools marked **page state** return `structuredContent`, declared by each too
 - `httpStatus`: the HTTP status, absent before any response arrives.
 - `title`: the page title.
 
-Their text also ends with the page state. `goto` ends with `Navigated. HTTP <status>.`, and the tools that act on the page end with:
+Their text also ends with the page state. `goto` ends with `Navigated. HTTP <status>.` (a URL that only changes the fragment moves within the loaded page and answers `Navigated within the page.`), and the tools that act on the page end with:
 
 ```
 Page url: <url>, HTTP <status>, title: <title>
