@@ -116,8 +116,8 @@ arrays, plain objects, and `null` work. Find what the other values throw in the
 
 Only recorded browser primitives are installed globally: `new Page()`, then
 `goto`, `extract`, `evaluate`, `screenshot`, the interaction methods and the
-`waitFor*` methods as methods on the page. `getCookies` is installed too,
-although it is not recorded. Find the full table, the calling
+`waitFor*` methods as methods on the page. `getCookies` and `setCookies` are installed too,
+although they are not recorded. Find the full table, the calling
 conventions and the timeouts in the [PandaScript reference](/reference/pandascript).
 
 ## Navigation
@@ -139,6 +139,7 @@ once it reaches `waitUntil` (`load` by default), and rejects if navigation
 fails or times out (`"navigation timed out"`). Pass `waitUntil: "networkidle"`
 (or another state) to wait past `load` directly, or follow with
 `waitForState(...)` / `waitForSelector(...)` when completeness matters.
+A 4xx or 5xx status does not reject: check `page.status`.
 
 ## Structured Extraction
 
