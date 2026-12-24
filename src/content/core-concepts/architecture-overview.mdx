@@ -65,9 +65,9 @@ The agent-oriented modes stack the same engine under different amounts of the br
 
 Below the entry points, one object hierarchy runs pages. It separates state that lives for the whole process from state scoped to a browsing session.
 
-`App` is created once at startup and owns the process-wide services shown above, and everything below borrows from them. Two are worth naming: the arena pool (a shared set of memory arenas, see [Memory model](#memory-model)) and telemetry (anonymous usage metrics, off in debug builds and [disabled](/run-locally/installation/nightly-builds#telemetry) with `LIGHTPANDA_DISABLE_TELEMETRY`).
+`App` is created once at startup and owns the process-wide services shown above, and everything below borrows from them. Two are worth naming: the arena factory (which creates memory arenas, see [Memory model](#memory-model)) and telemetry (anonymous usage metrics, off in debug builds and [disabled](/run-locally/installation/nightly-builds#telemetry) with `LIGHTPANDA_DISABLE_TELEMETRY`).
 
-- **Browser** wraps a single V8 isolate. An isolate has thread affinity, so a browser is created and used on one thread. It also holds a per-browser HTTP client and borrows arenas from the `App` pool. A browser contains one session.
+- **Browser** wraps a single V8 isolate. An isolate has thread affinity, so a browser is created and used on one thread. It also holds a per-browser HTTP client and gets its arenas from the `App`. A browser contains one session.
 - **Session** is a browsing context group. It owns the cookie jar (the session's cookie store) and Web Storage (`localStorage` and `sessionStorage`), the state that outlives navigation. This is per-session and separate from the `App`'s SQLite storage backend.
 - **Page** is the tab-level container for a frame tree: one top-level browsing context that owns the root frame and any iframes below it.
 - **Frame** is one document frame, either the main frame or an iframe. It owns the DOM (`Document`) and the Web APIs (`Window`) scripts run against.
@@ -86,6 +86,6 @@ Cookies and permissions belong to the session, so they survive when a page navig
 
 A small, predictable memory footprint is one of Lightpanda's defining traits, so how the engine handles memory is part of its architecture. Dropping the rendering pipeline removes the largest cost. The allocator design keeps what remains bounded under load.
 
-Debug builds use an allocator that detects leaks on exit, and the custom test runner fails any test that allocates without freeing. Release builds use the C allocator directly.
+Debug builds use an allocator that detects leaks on exit, and the custom test runner fails any test that allocates without freeing. Release builds use the C allocator, or mimalloc in the static musl builds.
 
-Short-lived allocations tied to a request or a navigation go through an arena. An arena is a single region you allocate many small objects into and then free all at once, instead of tracking each object. Lightpanda keeps a process-wide pool of these arenas on the `App`: a page borrows one when it loads and returns it when the page goes away. That keeps per-page overhead flat and predictable, and makes teardown a single free.
+Short-lived allocations tied to a request or a navigation go through an arena. An arena is a single region you allocate many small objects into and then free all at once, instead of tracking each object. Lightpanda creates these arenas through the `App`: a page gets one when it loads and frees it when the page goes away. That keeps per-page overhead flat and predictable, and makes teardown a single free.
