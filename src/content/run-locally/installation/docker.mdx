@@ -16,3 +16,5 @@ docker run -d --name lightpanda -p 127.0.0.1:9222:9222 lightpanda/browser:latest
 ```
 
 The container runs as the non-root user `lightpanda` (uid `1000`). If you mount a volume for downloads or caches, make it writable by that uid, for example with `chown 1000 <dir>` on the host.
+
+Tags ending in `-musl` (such as `latest-musl`) contain only the static musl binary and run as uid `65532`. Their entry point is `lightpanda` itself, so pass the command directly, for example `fetch`.
