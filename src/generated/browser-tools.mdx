@@ -12,12 +12,12 @@ These tools bring a page into the browser, or save a URL to a file.
 
 ### goto
 
-Navigate the current page to a URL. Returns the HTTP status once `waitUntil` fires (default `load`), or a timeout notice; a 4xx or 5xx means the page you got is an error page, not the content — check it before reading on; content rendered by post-load JavaScript may not be there yet (see `waitForState`). The page stays loaded for later reads and actions. To navigate and read in one call, pass `url` to `markdown`, `tree` or `html` instead; use `goto` when the next step is an action or `extract`.
+Navigate the current page to a URL. Returns the HTTP status once `waitUntil` fires (default `load`), or a timeout notice; a 4xx or 5xx means the page you got is an error page, not the content — check it before reading on; content rendered by post-load JavaScript may not be there yet (see `waitForState`). The page stays loaded for later reads and actions. To navigate and read in one call, pass `url` to `markdown`, `tree`, `html` or `extract` instead; use `goto` when the next step is an action.
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `url` | string | yes | The URL to navigate to, must be a valid URL. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `url` | string | yes | The URL to navigate to: absolute, or relative to the current page (/path, ../page.html, ?q=1, #section). |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 | `waitUntil` | string | no | Event that completes the navigation. Defaults to 'load'. Prefer 'domcontentloaded' followed by waitForSelector on pages whose late scripts (ads) hold 'load' back. Avoid 'done' (full quiescence): on pages with constant background activity it is the slowest choice and can run to the timeout. One of `load`, `domcontentloaded`, `networkalmostidle`, `networkidle`, `settled`, `done`. |
 
 Recorded in saved scripts. Reports the resulting page state (`url`, `httpStatus`, `title`).
@@ -29,7 +29,7 @@ Run a web search and return results as markdown: a numbered list of \{title, url
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `query` | string | yes | The search query. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 
 ### download
 
@@ -65,13 +65,13 @@ Render the page (or a subtree) as markdown. Scope with `selector` or `backendNod
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `selector` | string | no | Optional CSS selector. Render markdown for just that element's subtree. |
-| `backendNodeId` | integer | no | Optional backend node ID. Render markdown for just that node's subtree. 0 is treated as omitted. |
-| `maxBytes` | integer | no | Optional soft cap on output size in bytes. Content is truncated at a UTF-8 boundary and a short '[truncated]' marker is appended past the cap. |
-| `strip` | object | no | Optional. Omit element groups from the output; same groups as the html tool's strip. `shell` (page chrome by markup) and `clutter` (keep only the main content, in the manner of reader modes) are the ones that matter for reading; `ui` also drops images. Keys: `js`, `css`, `ui`, `invisible`, `shell`, `clutter`. |
-| `url` | string | no | Optional URL to navigate to before rendering. An empty string is treated as omitted. |
-| `alternate` | boolean | no | Optional. When the page links a markdown version of itself (&lt;link rel="alternate" type="text/markdown">), return that file instead of converting the page. It is the author's file and can differ from the rendered page; the output then starts with a comment naming its URL, which maxBytes does not count. Falls back to the page when there is no such link, the page itself failed to load (HTTP error status or bot challenge), or the alternate does not load as markdown within what is left of the timeout. Cannot be combined with selector or backendNodeId. Defaults to false. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `selector` | string | no | CSS selector. Render markdown for just that element's subtree. |
+| `backendNodeId` | integer | no | Backend node ID. Render markdown for just that node's subtree. |
+| `maxBytes` | integer | no | Soft cap on output bytes; longer output is cut and marked '[truncated]'. |
+| `strip` | object | no | Omit element groups from the output; same groups as the html tool's strip. `shell` (page chrome by markup) and `clutter` (keep only the main content, in the manner of reader modes) are the ones that matter for reading; `ui` also drops images. Keys: `js`, `css`, `ui`, `invisible`, `shell`, `clutter`. |
+| `url` | string | no | URL to navigate to first. |
+| `alternate` | boolean | no | When the page links a markdown version of itself (&lt;link rel="alternate" type="text/markdown">), return that file instead. It is the author's file and can differ from the rendered page; the output starts with a comment naming its URL, which maxBytes does not count. Falls back to the page when there is no such link or it does not load. Not with selector or backendNodeId. Defaults to false. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 
 Navigates first when given `url`.
 
@@ -81,12 +81,12 @@ Raw HTML for the document or, with `selector`/`backendNodeId`, a single node's o
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `selector` | string | no | Optional CSS selector. When set, dump only that element's outerHTML. |
-| `backendNodeId` | integer | no | Optional backend node ID. When set, dump only that node's outerHTML. 0 is treated as omitted. |
-| `maxBytes` | integer | no | Optional soft cap on output size in bytes. Content is truncated at a UTF-8 boundary and a short '[truncated]' marker is appended past the cap. |
-| `strip` | object | no | Optional. Omit element groups from the output: `js` (script, noscript, script preloads), `css` (style, stylesheet links), `ui` (css plus img, picture, video, audio, svg, canvas, iframe), `invisible` (elements an author rule or inline style sets to display:none), `shell` (nav, aside, dialog, page-level header/footer and the matching landmark roles; skipped when that would drop most of the text), `clutter` (keep only the main content, in the manner of reader modes; includes `shell` and `invisible`, and falls back to `shell` when it finds too little). \{"js":true,"css":true\} keeps a page dump small. Keys: `js`, `css`, `ui`, `invisible`, `shell`, `clutter`. |
-| `url` | string | no | Optional URL to navigate to before dumping. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `selector` | string | no | CSS selector. When set, dump only that element's outerHTML. |
+| `backendNodeId` | integer | no | Backend node ID. When set, dump only that node's outerHTML. |
+| `maxBytes` | integer | no | Soft cap on output bytes; longer output is cut and marked '[truncated]'. |
+| `strip` | object | no | Omit element groups from the output: `js` (script, noscript, script preloads), `css` (style, stylesheet links), `ui` (css plus img, picture, video, audio, svg, canvas, iframe), `invisible` (elements an author rule or inline style sets to display:none), `shell` (nav, aside, dialog, page-level header/footer and the matching landmark roles; skipped when that would drop most of the text), `clutter` (keep only the main content, in the manner of reader modes; includes `shell` and `invisible`, and falls back to `shell` when it finds too little). \{"js":true,"css":true\} keeps a page dump small. Keys: `js`, `css`, `ui`, `invisible`, `shell`, `clutter`. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 
 Navigates first when given `url`.
 
@@ -96,14 +96,14 @@ Render the page, or one node, as a PNG. Not a pixel-accurate browser rendering (
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `path` | string | no | Optional relative path (no '..' segments) to write the PNG to. Created or overwritten. Without it the image is returned inline, which needs a client that can display images. |
-| `selector` | string | no | Optional CSS selector. When set, render only that element. |
-| `backendNodeId` | integer | no | Optional backend node ID. When set, render only that node. 0 is treated as omitted. |
+| `path` | string | no | Relative path (no '..' segments) to write the PNG to. Created or overwritten. Without it the image is returned inline, which needs a client that can display images. |
+| `selector` | string | no | CSS selector. When set, render only that element. |
+| `backendNodeId` | integer | no | Backend node ID. When set, render only that node. |
 | `fullPage` | boolean | no | Render the whole content height instead of one viewport. Defaults to false. |
-| `mode` | string | no | Optional. `reader` (default): the text in one readable column. `layout`: boxes where the page's layout places them. One of `reader`, `layout`. |
-| `strip` | object | no | Optional. Omit element groups from the render; same groups as the html tool's strip (`js`, `css`, `ui`, `invisible`, `shell`, `clutter`). Keys: `js`, `css`, `ui`, `invisible`, `shell`, `clutter`. |
-| `url` | string | no | Optional URL to navigate to before rendering. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `mode` | string | no | `reader` (default): the text in one readable column. `layout`: boxes where the page's layout places them. One of `reader`, `layout`. |
+| `strip` | object | no | Omit element groups from the render; same groups as the html tool's strip (`js`, `css`, `ui`, `invisible`, `shell`, `clutter`). Keys: `js`, `css`, `ui`, `invisible`, `shell`, `clutter`. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 
 Recorded in saved scripts. Navigates first when given `url`.
 
@@ -113,9 +113,9 @@ Extract the visible links in the opened page as JSON objects with `text` (anchor
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `limit` | integer | no | Optional. Return at most this many links, in document order. |
-| `url` | string | no | Optional URL to navigate to before processing. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `limit` | integer | no | Return at most this many links, in document order. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 
 Navigates first when given `url`.
 
@@ -125,12 +125,12 @@ Semantic outline of the page as indented text: one node per line with its role, 
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `url` | string | no | Optional URL to navigate to before fetching the semantic tree. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
-| `backendNodeId` | integer | no | Optional backend node ID to get the tree for a specific element instead of the document root. 0 is treated as omitted. |
-| `maxDepth` | integer | no | Optional maximum depth of the tree to return. Useful for exploring high-level structure first. |
-| `maxBytes` | integer | no | Optional cap on output size in bytes. Past it, lines are kept by priority (alerts, dialogs, invalid fields and the focused element, then controls and named nodes, then text; list entries breadth-first), and dropped lines are counted in a '[+N more @id]' marker. id is the backendNodeId of the node holding them, often a list item or list that isn't printed itself: call tree with backendNodeId=id to read them. |
-| `delta` | boolean | no | Optional. Return only what changed since the last tree returned in full, by backendNodeId: '- id' removed with its subtree, '~ line' changed, '+ line' added; a new or moved line ends with its place, (after id) or (first in id), and the added lines under it follow indented. One line says when nothing changed. The first call, a navigation, another backendNodeId, maxDepth or maxBytes, or a change to most of the tree return the full tree under a '[full tree]' line. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
+| `backendNodeId` | integer | no | Backend node ID to get the tree for a specific element instead of the document root. |
+| `maxDepth` | integer | no | Maximum depth of the tree to return. Useful for exploring high-level structure first. |
+| `maxBytes` | integer | no | Cap on output size in bytes. Past it, lines are kept by priority (alerts, dialogs, invalid fields and the focused element, then controls and named nodes, then text; list entries breadth-first), and dropped lines are counted in a '[+N more @id]' marker. id is the backendNodeId of the node holding them, often a list item or list that isn't printed itself: call tree with backendNodeId=id to read them. |
+| `delta` | boolean | no | Return only what changed since the last tree returned in full, by backendNodeId: '- id' removed with its subtree, '~ line' changed, '+ line' added; a new or moved line ends with its place, (after id) or (first in id), and the added lines under it follow indented. One line says when nothing changed. The first call, a navigation, another backendNodeId, maxDepth or maxBytes, or a change to most of the tree return the full tree under a '[full tree]' line. |
 
 Navigates first when given `url`.
 
@@ -148,8 +148,8 @@ List every visible interactive element on the page as a JSON array: native contr
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `url` | string | no | Optional URL to navigate to before processing. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 
 Navigates first when given `url`.
 
@@ -159,8 +159,8 @@ Page metadata as JSON: `jsonLd` (each JSON-LD block as a string), `openGraph`, `
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `url` | string | no | Optional URL to navigate to before processing. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 
 Navigates first when given `url`.
 
@@ -170,8 +170,8 @@ List the forms on the page as JSON: each form's `backendNodeId`, `action`, `meth
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `url` | string | no | Optional URL to navigate to before processing. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 10000. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 | `includeValidation` | boolean | no | Include non-empty validationMessage. Custom password messages use a generic error. Defaults to false. |
 
 Navigates first when given `url`.
@@ -182,8 +182,8 @@ Find interactive elements by role and/or accessible name. Returns matching eleme
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `role` | string | no | Optional ARIA role to match (e.g. 'button', 'link', 'textbox', 'checkbox'). |
-| `name` | string | no | Optional accessible name to match, case-insensitive: a substring, or a JavaScript regex literal such as /sign (in\|up)/ (unanchored; flags i, m, s, u accepted; case-insensitive even without i, prefix (?-i) to make it case-sensitive). |
+| `role` | string | no | ARIA role to match (e.g. 'button', 'link', 'textbox', 'checkbox'). |
+| `name` | string | no | Accessible name to match, case-insensitive: a substring, or a JavaScript regex literal such as /sign (in\|up)/ (unanchored; flags i, m, s, u accepted; case-insensitive even without i, prefix (?-i) to make it case-sensitive). |
 
 ## Data extraction and scripting
 
@@ -202,15 +202,15 @@ Evaluate JavaScript in the current page context — an escape hatch for page-sid
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `script` | string | yes | JavaScript run in the page context. A bare trailing expression, or `return` with top-level `await`, is the result. |
-| `url` | string | no | Optional URL to navigate to before evaluating. An empty string is treated as omitted. |
-| `timeout` | integer | no | Optional timeout in milliseconds, for the navigation to `url` and, separately, for a promise the script returns to settle. Defaults to 10000 for the navigation and 30000 for the promise. |
-| `save` | string | no | Optional bridge-store key. The evaluate's return value is stored under this name and re-exposed as `lp.<name>` to subsequent evaluates. Objects, arrays, and strings are serialized automatically — no JSON.stringify needed. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Timeout in milliseconds, for the navigation to `url` and, separately, for a promise the script returns to settle. Defaults to 10000 for the navigation and 30000 for the promise. |
+| `save` | string | no | Bridge-store key. The evaluate's return value is stored under this name and re-exposed as `lp.<name>` to subsequent evaluates. Objects, arrays, and strings are serialized automatically — no JSON.stringify needed. |
 
 Recorded in saved scripts.
 
 ### extract
 
-Extract structured data from the current page (navigate first). `schema` is a JSON object mapping output field names to CSS-selector specs. It is NOT a JSON Schema — no "type"/"properties" wrappers; the keys ARE your output fields. Value shapes:
+Extract structured data from the current page, or from `url` after navigating to it. `schema` is a JSON object mapping output field names to CSS-selector specs. It is NOT a JSON Schema — no "type"/"properties" wrappers; the keys ARE your output fields. Value shapes:
 ```text
 "<sel>"                                → first match's text (trimmed; null if no match)
 ["<sel>"]                              → every match's text (string[])
@@ -234,9 +234,11 @@ Examples (schema → result):
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `schema` | object | yes | Extraction schema: an object mapping output field names to CSS-selector specs (see tool description). Not a JSON Schema. |
-| `save` | string | no | Optional bridge-store key. The extracted JSON is stored under this name and exposed as `lp.<name>` in subsequent /evaluate calls. |
+| `save` | string | no | Bridge-store key. The extracted JSON is stored under this name and exposed as `lp.<name>` in subsequent /evaluate calls. |
+| `url` | string | no | URL to navigate to first. |
+| `timeout` | integer | no | Milliseconds, default 10000. |
 
-Recorded in saved scripts.
+Recorded in saved scripts. Navigates first when given `url`.
 
 ### classify
 
@@ -245,7 +247,7 @@ Classify the page or an element subtree using a decision model (Gemini Decisions
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `questions` | any | yes | JSON object or array of questions, or a JSON-encoded string of the same (`{}` for every preset) |
-| `selector` | string | no | Optional CSS selector to classify a specific element subtree instead of the full page |
+| `selector` | string | no | CSS selector to classify a specific element subtree instead of the full page |
 | `presets` | boolean | no | Also ask every preset in the same call, each answered under its own name beside the questions. Needs the object form. |
 
 Recorded in saved scripts.
@@ -296,10 +298,10 @@ Scroll the window, or an element's scroll container, to an absolute position; an
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `selector` | string | no | Optional: CSS selector of the element to scroll. Preferred over backendNodeId. If the element is not itself a scroll container, its nearest scrollable ancestor is scrolled instead. |
-| `backendNodeId` | integer | no | Optional: The backend node ID of the element to scroll. If the element is not itself a scroll container, its nearest scrollable ancestor is scrolled instead. If neither this nor selector is given (or it is 0), scrolls the window. |
-| `x` | integer | no | Optional: The horizontal scroll offset. |
-| `y` | integer | no | Optional: The vertical scroll offset. |
+| `selector` | string | no | CSS selector of the element to scroll. Preferred over backendNodeId. If the element is not itself a scroll container, its nearest scrollable ancestor is scrolled instead. |
+| `backendNodeId` | integer | no | Backend node ID of the element to scroll, as for selector. Without either, scrolls the window. |
+| `x` | integer | no | The horizontal scroll offset. |
+| `y` | integer | no | The vertical scroll offset. |
 
 Recorded in saved scripts. Reports the resulting page state (`url`, `httpStatus`, `title`).
 
@@ -321,8 +323,8 @@ Press a keyboard key, dispatching keydown and keyup events. Use key names like '
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `key` | string | yes | The key to press (e.g. 'Enter', 'Tab', 'a'). |
-| `selector` | string | no | Optional CSS selector of the element to target. Preferred over backendNodeId. |
-| `backendNodeId` | integer | no | Optional backend node ID of the element to target. Defaults to the focused element (document.activeElement) when neither selector nor backendNodeId is provided; 0 is treated as omitted. |
+| `selector` | string | no | CSS selector of the element to target. Preferred over backendNodeId. |
+| `backendNodeId` | integer | no | Backend node ID of the element to target. Defaults to the focused element (document.activeElement) when neither selector nor backendNodeId is provided. |
 | `waitForPopup` | boolean | no | Set false only on known pages where delayed popups can be ignored. Synchronous popups are still followed. Defaults to `true`. |
 
 Recorded in saved scripts. Reports the resulting page state (`url`, `httpStatus`, `title`).
@@ -358,7 +360,7 @@ Dismiss the cookie consent banner on the current page: the browser offers the ba
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `prefer` | string | no | Whether to accept the cookies or refuse all non-essential ones. Defaults to 'accept'. One of `accept`, `reject`. |
-| `selectors` | string[] | no | Optional CSS selectors of the controls to click in order, from an earlier call's result. Clicked without asking the model; one that is not on the page stops the clicking there. |
+| `selectors` | string[] | no | CSS selectors of the controls to click in order, from an earlier call's result. Clicked without asking the model; one that is not on the page stops the clicking there. |
 
 Recorded in saved scripts.
 
@@ -370,10 +372,10 @@ Sign in on the current page. The browser collects the candidate fields and sign-
 |---|---|---|---|
 | `password` | string | yes | The password, as a $LP_* placeholder. |
 | `username` | string | no | The username, email or other identifier, as a $LP_* placeholder. Omit on a page that asks only for the password. |
-| `usernameSelector` | string | no | Optional CSS selector of the identifier field, from an earlier call's result. Given with passwordSelector, the fields are filled with no model call. |
-| `passwordSelector` | string | no | Optional CSS selector of the password field, from an earlier call's result. Must name an input[type=password]. |
-| `submitSelector` | string | no | Optional CSS selector of the control that submits the form. Without it, Enter is pressed in the filled field. |
-| `nextSelector` | string | no | Optional CSS selector of the control that submits the username on a page that asks for the password on a later step. Without it, Enter is pressed in the username field. |
+| `usernameSelector` | string | no | CSS selector of the identifier field, from an earlier call's result. Given with passwordSelector, the fields are filled with no model call. |
+| `passwordSelector` | string | no | CSS selector of the password field, from an earlier call's result. Must name an input[type=password]. |
+| `submitSelector` | string | no | CSS selector of the control that submits the form. Without it, Enter is pressed in the filled field. |
+| `nextSelector` | string | no | CSS selector of the control that submits the username on a page that asks for the password on a later step. Without it, Enter is pressed in the username field. |
 | `decideOnly` | boolean | no | Report which fields would be used and type nothing. For checking the picks on a page without sending credentials. |
 
 Recorded in saved scripts.
@@ -395,7 +397,7 @@ Wait for an element matching a CSS selector to appear in the page. Returns the b
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `selector` | string | yes | The CSS selector to wait for. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 5000, or 15000 when the page has not reached 'load' yet. |
+| `timeout` | integer | no | Milliseconds, default 5000, or 15000 before 'load'. |
 
 Recorded in saved scripts.
 
@@ -406,7 +408,7 @@ Wait until a JS expression returns truthy. Re-evaluates on each tick of the even
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `script` | string | yes | JS expression evaluated each tick until truthy. Must be an expression (not a statement). |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 5000, or 15000 when the page has not reached 'load' yet. |
+| `timeout` | integer | no | Milliseconds, default 5000, or 15000 before 'load'. |
 
 Recorded in saved scripts.
 
@@ -417,7 +419,7 @@ Wait for the CURRENT page to reach a load state (no navigation). After a `goto`,
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `state` | string | yes | Load state to wait for. 'networkidle' = network settled (the usual choice to finish a dynamic page). One of `load`, `domcontentloaded`, `networkalmostidle`, `networkidle`, `settled`, `done`. |
-| `timeout` | integer | no | Optional timeout in milliseconds. Defaults to 5000. |
+| `timeout` | integer | no | Milliseconds, default 5000. |
 
 Recorded in saved scripts.
 
@@ -430,6 +432,7 @@ These tools inspect browser state outside the DOM.
 | [`consoleLogs`](#consolelogs) | Read buffered console messages |
 | [`getUrl`](#geturl) | Show the current page URL |
 | [`getCookies`](#getcookies) | Show stored cookies |
+| [`setCookies`](#setcookies) | Add cookies to the session |
 | [`getEnv`](#getenv) | List or check LP_* env vars |
 | [`popups`](#popups) | List windows the page opened, or switch to one |
 
@@ -447,12 +450,22 @@ No arguments.
 
 ### getCookies
 
-Cookies stored in the browser. Defaults to cookies whose domain matches the current page's host. Pass `url=<URL>` to filter for another host, or `all=true` to dump every cookie regardless of host. Useful for debugging authentication and session state.
+Cookies stored in the browser, HttpOnly ones included, as a JSON array that `setCookies` takes back as it is. Defaults to cookies whose domain matches the current page's host. Pass `url=<URL>` to filter for another host, or `all=true` to dump every cookie regardless of host. Useful for debugging authentication and session state, or to save a login and restore it in another session.
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `url` | string | no | Restrict output to cookies matching this URL's host. Defaults to the current page. An empty string is treated as omitted. |
+| `url` | string | no | Restrict output to cookies matching this URL's host. Defaults to the current page. |
 | `all` | boolean | no | If true, dump every cookie regardless of host. Overrides `url`. Defaults to `false`. |
+
+Callable from a script, but never recorded in saved scripts.
+
+### setCookies
+
+Add cookies to the session's jar, HttpOnly ones included. No page needs to be loaded. Takes the array `getCookies` returns, which is also the format of a `--cookie` file, so a login saved in one session can be restored in another. A cookie with the same name, domain and path replaces the stored one; an `expires` in the past deletes it. A `domain` with a leading dot also matches subdomains; without one the cookie is host-only. `value` can be a `$LP_*` placeholder. Returns how many were set and why any was refused.
+
+| Argument | Type | Required | Description |
+|---|---|---|---|
+| `cookies` | object[] | yes | Cookies to add, as `getCookies` returns them. |
 
 Callable from a script, but never recorded in saved scripts.
 
@@ -462,7 +475,7 @@ List the LP_* env vars that are set, or with `name` say whether one is set. Neve
 
 | Argument | Type | Required | Description |
 |---|---|---|---|
-| `name` | string | no | Optional. An LP_* name to check. If omitted, returns the list of LP_* names that are set. |
+| `name` | string | no | An LP_* name to check. If omitted, returns the list of LP_* names that are set. |
 
 ### popups
 
@@ -494,7 +507,7 @@ Call a WebMCP tool the current page registered (see `pageTools`) and return its 
 | Argument | Type | Required | Description |
 |---|---|---|---|
 | `name` | string | yes | Tool name, as `pageTools` lists it. |
-| `arguments` | object | no | Optional. The tool's input, matching its `inputSchema`. Defaults to \{\}. |
+| `arguments` | object | no | The tool's input, matching its `inputSchema`. Defaults to \{\}. |
 
 Recorded in saved scripts.
 

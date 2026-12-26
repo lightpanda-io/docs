@@ -6,7 +6,7 @@ These methods bring a page into the browser, or save a URL to a file.
 
 | Method | Call | Returns | Summary |
 |---|---|---|---|
-| [`goto`](/reference/browser-tools#goto) | `await page.goto(url[, { timeout, waitUntil }])` | A promise of the page object it was called on | Open a URL and keep the page in memory |
+| [`goto`](/reference/browser-tools#goto) | `await page.goto(url[, { timeout, waitUntil }])` | A promise of the page object it was called on. `page.status` is the HTTP status of the document the page holds, `null` when it has none | Open a URL and keep the page in memory |
 | [`download`](/reference/browser-tools#download) | `page.download([{ url, path }])` | `saved <bytes> bytes (<content type>) to <absolute path>` | Fetch a URL with the session's cookies into a file |
 
 ## Reading the page
@@ -60,6 +60,7 @@ These methods inspect browser state outside the DOM.
 | Method | Call | Returns | Summary |
 |---|---|---|---|
 | [`getCookies`](/reference/browser-tools#getcookies) | `page.getCookies([{ url, all }])` | An array of cookie objects (`name`, `value`, `domain`, `path`, `expires`, `secure`, `httpOnly`, `sameSite`), empty when none match | Show stored cookies |
+| [`setCookies`](/reference/browser-tools#setcookies) | `page.setCookies([{ cookies }])` | A status line `Set <n> of <total> cookies.`, then a `Refused <name> for <domain>: <reason>` line for each cookie not set | Add cookies to the session |
 
 ## Page tools (WebMCP)
 
