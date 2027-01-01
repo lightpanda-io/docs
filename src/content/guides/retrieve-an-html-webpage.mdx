@@ -44,35 +44,28 @@ npm install --save playwright-core @lightpanda/browser
   </Tabs.Tab>
 </Tabs>
 
-This guide uses a local Lightpanda instance: `@lightpanda/browser` ships the browser for your platform, and `lightpanda.serve()` starts it. The code can be adapted to connect to [Lightpanda Cloud](/run-on-lightpanda-cloud/getting-started).
+This guide uses a local Lightpanda instance: `@lightpanda/browser` ships the browser for your platform, and `CDPServer.launch()` starts it. The code can be adapted to connect to [Lightpanda Cloud](/run-on-lightpanda-cloud/getting-started).
 
 ## Create index.js
 
-Create an `index.js` file. Import the packages, configure the connection, and set up the browser lifecycle:
+Create an `index.js` file. Import the packages and set up the browser lifecycle:
 
 <Tabs items={['puppeteer', 'playwright']} className="-mb-4">
   <Tabs.Tab id="puppeteer" className="m-0">
 ```javascript copy
 'use strict'
 
-import { lightpanda } from '@lightpanda/browser';
+import { CDPServer } from '@lightpanda/browser';
 import puppeteer from 'puppeteer-core';
 
-const lpdopts = {
-  host: '127.0.0.1',
-  port: 9222,
-};
-
-const puppeteeropts = {
-  browserWSEndpoint: 'ws://' + lpdopts.host + ':' + lpdopts.port,
-};
-
 (async () => {
-  // Start Lightpanda browser in a separate process.
-  const proc = await lightpanda.serve(lpdopts);
+  // Start Lightpanda browser in a separate process, on a free local port.
+  const server = await CDPServer.launch();
 
   // Connect Puppeteer to the browser.
-  const browser = await puppeteer.connect(puppeteeropts);
+  const browser = await puppeteer.connect({
+    browserWSEndpoint: server.wsEndpoint,
+  });
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
 
@@ -82,9 +75,7 @@ const puppeteeropts = {
   await browser.disconnect();
 
   // Stop Lightpanda browser process.
-  proc.stdout.destroy();
-  proc.stderr.destroy();
-  proc.kill();
+  await server.close();
 })();
 ```
   </Tabs.Tab>
@@ -92,24 +83,15 @@ const puppeteeropts = {
 ```javascript copy
 'use strict'
 
-import { lightpanda } from '@lightpanda/browser';
+import { CDPServer } from '@lightpanda/browser';
 import { chromium } from 'playwright-core';
 
-const lpdopts = {
-  host: '127.0.0.1',
-  port: 9222,
-};
-
-const playwrightopts = {
-  endpointURL: 'ws://' + lpdopts.host + ':' + lpdopts.port,
-};
-
 (async () => {
-  // Start Lightpanda browser in a separate process.
-  const proc = await lightpanda.serve(lpdopts);
+  // Start Lightpanda browser in a separate process, on a free local port.
+  const server = await CDPServer.launch();
 
   // Connect Playwright's chromium driver to the browser.
-  const browser = await chromium.connectOverCDP(playwrightopts);
+  const browser = await chromium.connectOverCDP(server.wsEndpoint);
   const context = await browser.newContext({});
   const page = await context.newPage();
 
@@ -119,9 +101,7 @@ const playwrightopts = {
   await browser.close();
 
   // Stop Lightpanda browser process.
-  proc.stdout.destroy();
-  proc.stderr.destroy();
-  proc.kill();
+  await server.close();
 })();
 ```
   </Tabs.Tab>
@@ -171,24 +151,17 @@ Use `page.goto` to navigate to the Wikipedia page, then run a query selector to 
 ```javascript copy
 'use strict'
 
-import { lightpanda } from '@lightpanda/browser';
+import { CDPServer } from '@lightpanda/browser';
 import puppeteer from 'puppeteer-core';
 
-const lpdopts = {
-  host: '127.0.0.1',
-  port: 9222,
-};
-
-const puppeteeropts = {
-  browserWSEndpoint: 'ws://' + lpdopts.host + ':' + lpdopts.port,
-};
-
 (async () => {
-  // Start Lightpanda browser in a separate process.
-  const proc = await lightpanda.serve(lpdopts);
+  // Start Lightpanda browser in a separate process, on a free local port.
+  const server = await CDPServer.launch();
 
   // Connect Puppeteer to the browser.
-  const browser = await puppeteer.connect(puppeteeropts);
+  const browser = await puppeteer.connect({
+    browserWSEndpoint: server.wsEndpoint,
+  });
   const context = await browser.createBrowserContext();
   const page = await context.newPage();
 
@@ -211,9 +184,7 @@ const puppeteeropts = {
   await browser.disconnect();
 
   // Stop Lightpanda browser process.
-  proc.stdout.destroy();
-  proc.stderr.destroy();
-  proc.kill();
+  await server.close();
 })();
 ```
   </Tabs.Tab>
@@ -221,24 +192,15 @@ const puppeteeropts = {
 ```javascript copy
 'use strict'
 
-import { lightpanda } from '@lightpanda/browser';
+import { CDPServer } from '@lightpanda/browser';
 import { chromium } from 'playwright-core';
 
-const lpdopts = {
-  host: '127.0.0.1',
-  port: 9222,
-};
-
-const playwrightopts = {
-  endpointURL: 'ws://' + lpdopts.host + ':' + lpdopts.port,
-};
-
 (async () => {
-  // Start Lightpanda browser in a separate process.
-  const proc = await lightpanda.serve(lpdopts);
+  // Start Lightpanda browser in a separate process, on a free local port.
+  const server = await CDPServer.launch();
 
   // Connect Playwright's chromium driver to the browser.
-  const browser = await chromium.connectOverCDP(playwrightopts);
+  const browser = await chromium.connectOverCDP(server.wsEndpoint);
   const context = await browser.newContext({});
   const page = await context.newPage();
 
@@ -259,9 +221,7 @@ const playwrightopts = {
   await browser.close();
 
   // Stop Lightpanda browser process.
-  proc.stdout.destroy();
-  proc.stderr.destroy();
-  proc.kill();
+  await server.close();
 })();
 ```
   </Tabs.Tab>

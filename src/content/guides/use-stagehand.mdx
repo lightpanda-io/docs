@@ -48,27 +48,25 @@ file.
 ```javascript copy
 'use strict'
 
-import { lightpanda } from '@lightpanda/browser';
+import { CDPServer } from '@lightpanda/browser';
 
 import { Stagehand } from "@browserbasehq/stagehand";
 import { z } from "zod/v3";
 
-const lpdopts = { host: '127.0.0.1', port: 9222 };
-
-const stagehandopts = {
-  // Enable LOCAL env to configure the CDP url manually in the launch options.
-  env: "LOCAL",
-  localBrowserLaunchOptions: {
-      cdpUrl: 'ws://' + lpdopts.host + ':' + lpdopts.port,
-  },
-  // You need an ANTHROPIC_API_KEY env var.
-  model: "anthropic/claude-haiku-4-5",
-  verbose: 0,
-};
-
 (async () => {
-  // Start Lightpanda browser in a separate process.
-  const proc = await lightpanda.serve(lpdopts);
+  // Start Lightpanda browser in a separate process, on a free local port.
+  const server = await CDPServer.launch();
+
+  const stagehandopts = {
+    // Enable LOCAL env to configure the CDP url manually in the launch options.
+    env: "LOCAL",
+    localBrowserLaunchOptions: {
+        cdpUrl: server.wsEndpoint,
+    },
+    // You need an ANTHROPIC_API_KEY env var.
+    model: "anthropic/claude-haiku-4-5",
+    verbose: 0,
+  };
 
   try {
     // Connect Stagehand to the browser.
@@ -89,9 +87,7 @@ const stagehandopts = {
 
   } finally {
     // Stop Lightpanda browser process.
-    proc.stdout.destroy();
-    proc.stderr.destroy();
-    proc.kill();
+    await server.close();
   }
 })();
 ```
