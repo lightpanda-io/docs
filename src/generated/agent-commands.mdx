@@ -36,7 +36,7 @@ These take only `key=value`, and also accept a prompt in place of their fields: 
 
 | Command | Description |
 |---|---|
-| [`/goto <url> [timeout=…] [waitUntil=…]`](/reference/browser-tools#goto) | Open a URL and keep the page in memory |
+| [`/goto <url> [timeout=…] [waitUntil=…] [waitSelector=…]`](/reference/browser-tools#goto) | Open a URL and keep the page in memory |
 | [`/search <query> [timeout=…]`](/reference/browser-tools#search) | Web search, results as markdown |
 | [`/download url=… path=…`](/reference/browser-tools#download) | Fetch a URL with the session's cookies into a file |
 | [`/markdown [selector=…] [backendNodeId=…] [maxBytes=…] [strip=…] [url=…] [alternate=…] [timeout=…]`](/reference/browser-tools#markdown) | Render the page or a subtree as markdown |
@@ -47,10 +47,10 @@ These take only `key=value`, and also accept a prompt in place of their fields: 
 | [`/nodeDetails <backendNodeId>`](/reference/browser-tools#nodedetails) | Inspect a node by backendNodeId |
 | [`/interactiveElements [url=…] [timeout=…]`](/reference/browser-tools#interactiveelements) | List interactive elements on the page |
 | [`/structuredData [url=…] [timeout=…]`](/reference/browser-tools#structureddata) | Extract JSON-LD / microdata / OpenGraph data |
-| [`/detectForms [url=…] [timeout=…] [includeValidation=…]`](/reference/browser-tools#detectforms) | List forms and their fields |
+| [`/detectForms [url=…] [timeout=…] [includeValidation=…] [maxBytes=…]`](/reference/browser-tools#detectforms) | List forms and their fields |
 | [`/findElement [role=…] [name=…]`](/reference/browser-tools#findelement) | Find elements by role or name |
 | [`/evaluate script=… [url=…] [timeout=…] [save=…]`](/reference/browser-tools#evaluate) | Run JavaScript in the page |
-| [`/extract schema=… [save=…]`](/reference/browser-tools#extract) | Extract structured data via a CSS-selector schema |
+| [`/extract schema=… [save=…] [url=…] [timeout=…]`](/reference/browser-tools#extract) | Extract structured data via a CSS-selector schema |
 | [`/classify <questions> [selector=…] [presets=…]`](/reference/browser-tools#classify) | Classify page state using semantic questions or presets |
 | [`/click [selector=…] [backendNodeId=…] [waitForPopup=…]`](/reference/browser-tools#click) | Click an element |
 | [`/fill value=… [selector=…] [backendNodeId=…]`](/reference/browser-tools#fill) | Type text into an input |
@@ -67,6 +67,8 @@ These take only `key=value`, and also accept a prompt in place of their fields: 
 | [`/consoleLogs`](/reference/browser-tools#consolelogs) | Read buffered console messages |
 | [`/getUrl`](/reference/browser-tools#geturl) | Show the current page URL |
 | [`/getCookies [url=…] [all=…]`](/reference/browser-tools#getcookies) | Show stored cookies |
+| [`/setCookies <cookies>`](/reference/browser-tools#setcookies) | Add cookies to the session |
+| [`/getClipboard`](/reference/browser-tools#getclipboard) | Read the browser clipboard |
 | [`/getEnv [name=…]`](/reference/browser-tools#getenv) | List or check LP_* env vars |
 | [`/popups [follow=…]`](/reference/browser-tools#popups) | List windows the page opened, or switch to one |
 | [`/pageTools`](/reference/browser-tools#pagetools) | List the page's WebMCP tools |
